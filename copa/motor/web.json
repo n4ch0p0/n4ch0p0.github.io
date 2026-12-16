@@ -7,7 +7,9 @@
         "CV": "castell|c\\.v\\.|valencian|fncv",
         "GAL": "santiago|compostela|galicia|galega|fegan",
         "MAD": "legan[eé]s|madrid",
-        "CYL": "valladolid|parquesol|castilla y le"
+        "CYL": "valladolid|parquesol|castilla y le",
+        "ARA": "zaragoza|arag[oó]n|huesca|teruel",
+        "AND": "andaluc|sevilla|m[aá]laga|granada|c[oó]rdoba|almer[ií]a|huelva|c[aá]diz|ja[eé]n|rinconada|churriana|axarqu|v[eé]lez"
     },
     "calendario": {
         "CAT": {

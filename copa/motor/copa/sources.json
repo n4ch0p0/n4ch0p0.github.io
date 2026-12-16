@@ -100,6 +100,26 @@
    "label": "Madrid: resultados en directo (18-20/12)"
   },
   {
+   "id": "ARA_live",
+   "fed": "ARA",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": false,
+   "live": true,
+   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "label": "Aragón: resultados en directo, si su fase aparece en live.swimrankings.net (fecha sin confirmar)"
+  },
+  {
+   "id": "AND_live",
+   "fed": "AND",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": false,
+   "live": true,
+   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "label": "Andalucía: resultados en directo, si su fase aparece en live.swimrankings.net (fecha sin confirmar)"
+  },
+  {
    "id": "CYL_res",
    "fed": "CYL",
    "kind": "result",
