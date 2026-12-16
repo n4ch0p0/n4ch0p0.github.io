@@ -1,0 +1,17 @@
+# Motor de datos de la web de la Copa
+
+La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Este directorio lo genera.
+
+- `build_web.py live`: lo que hace GitHub Actions (`.github/workflows/copa-directo.yml`) cada 10 minutos del 18 al 21/12.
+  Parte de `base_pool.json` (clasificación nacional sin nombres de nadadores de otros clubes), busca en live.swimrankings.net
+  las fases de la Copa que se están nadando (Castellón, Santiago, Leganés, Valladolid; patrones en `web.json`), descarga sus
+  resultados y rehace `datos.json`. Si una fase sale en otra web, pon su URL `https://live.swimrankings.net/<ID>/` en
+  `copa/sources.json` (`CV_live`, `GAL_live`, `MAD_live`, `CYL_res`) con `"enabled": true`.
+- `build_web.py base`: en local, con todas las fuentes descargadas (`python3 copa/motor/copa/copa.py fetch`), rehace
+  `base_pool.json`. Hace falta si cambia una lista de inscritos o se añade una federación.
+- `castalia.json`: mejores marcas de los nadadores de Castalia (actas FNCV y máster RFEN/FNCV, pasadas a 25 m) y mínimas
+  del Campeonato de España Open/Junior P50 2027 (tabla B, 25 m). Se generó a mano con el análisis previo.
+- `web.json`: URLs de series, horario e inscritos de la FNCV, calendario de federaciones y patrones de detección del directo.
+
+Actualizar a mano (sin Actions): `python3 copa/motor/build_web.py live`, y luego `git add copa/datos.json`, commit y push a `main`.
+Necesita Python 3, `curl` y `pdftotext` (paquete poppler-utils).

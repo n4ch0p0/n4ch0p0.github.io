@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Genera copa/datos.json para la web https://n4ch0p0.github.io/copa/ (Copa de España 2ª División, Castalia masculino).
+
+  python3 copa/motor/build_web.py base   # en local, con todas las fuentes descargadas: rehace motor/base_pool.json y datos.json
+  python3 copa/motor/build_web.py live   # descarga solo lo que está en directo (y lo detecta en live.swimrankings.net) y rehace datos.json
+
+`base` necesita antes `python3 copa/motor/copa/copa.py fetch`. `live` solo necesita lo que hay en git (lo usa GitHub Actions).
+En datos.json los nadadores de otros clubes van sin nombre (solo club y tiempo); los de Castalia, con nombre.
+"""
+import collections, datetime, hashlib, html, json, os, re, sys, types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'copa'))
+import copa as C  # noqa: E402
+from splash import tsec, norm  # noqa: E402
+
+WEB = json.load(open(os.path.join(HERE, 'web.json'), encoding='utf-8'))
+CAST = json.load(open(os.path.join(HERE, 'castalia.json'), encoding='utf-8'))
+BASE = os.path.join(HERE, 'base_pool.json')
+OUTF = os.path.join(os.path.dirname(HERE), 'datos.json')
+FOCUS = C.CFG['focus_club']
+OPT = types.SimpleNamespace(relevos='oficial', activos_desde=0, manual=True, incluir=[], estricto=False, club=None)
+STROKE = {'Libre': 'FR', 'Espalda': 'BK', 'Braza': 'BR', 'Mariposa': 'FLY', 'Estilos': 'IM'}
+TRX = r'(?:\d{1,2}:)?\d{1,2}\.\d{2}'
+KIND = dict(result='R', entry='I', estimate='E', proxy='T')
+
+
+def now():
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo('Europe/Madrid'))
+    except Exception:
+        return datetime.datetime.utcnow() + datetime.timedelta(hours=1)
+
+
+def evk(ev):
+    return f'{ev[0]}{ev[1]}'
+
+
+def anon(row):
+    """Quita el nombre de los nadadores que no son de Castalia (se mantiene un identificador para no contarlos dos veces)."""
+    r = {k: row.get(k) for k in ('fed', 'club', 'ev', 'relay', 'time', 'kind', 'src', 'label')}
+    r['ev'] = list(row['ev'])
+    if row['club'] == FOCUS or row['relay']:
+        r['swimmer'] = row['swimmer']
+        r['yy'] = row.get('yy')
+    else:
+        r['swimmer'] = 'x' + hashlib.sha1(f"{row['club']}|{row['swimmer']}|{row.get('yy')}".encode()).hexdigest()[:10]
+    return r
+
+
+# ------------------------------------------------------------------ programa FNCV (series y horario)
+def doc_txt(key):
+    d = os.path.join(C.DATA, 'web')
+    os.makedirs(d, exist_ok=True)
+    return C.get_pdf(WEB[key], os.path.join(d, key + '.pdf'), refresh=False)
+
+
+def parse_horario(txt):
+    out = {}
+    for line in open(txt, encoding='utf-8', errors='ignore'):
+        m = re.match(r'\s*(\d{1,2}:\d{2})\s+(\d+)\.\s', line)
+        if m:
+            out[int(m.group(2))] = m.group(1)
+    return out
+
+
+def parse_series(txt):
+    events, sess, ev, heat = [], None, None, None
+    for line in open(txt, encoding='utf-8', errors='ignore'):
+        m = re.match(r'\s*(\d) - .*?Sesi[oó]n\s+(\d{2}/\d{2}/\d{4}) - (\d{1,2}:\d{2})', line)
+        if m:
+            sess = dict(n=int(m.group(1)), fecha=m.group(2), hora=m.group(3))
+            continue
+        m = re.match(r'\s*Prueba (\d+)\s+(Masc|Fem)\.,\s*(4 x )?(\d+)m\s+(Libre|Espalda|Braza|Mariposa|Estilos)', line)
+        if m:
+            ev = None
+            if m.group(2) == 'Masc':
+                d = ('4x' if m.group(3) else '') + m.group(4)
+                ev = dict(prueba=int(m.group(1)), ev=(d, STROKE[m.group(5)]), relay=bool(m.group(3)), sesion=sess, series=[])
+                events.append(ev)
+            continue
+        if ev is None:
+            continue
+        m = re.match(r'\s*Serie (\d+) de (\d+)', line)
+        if m:
+            heat = dict(n=int(m.group(1)), de=int(m.group(2)), calles=[])
+            ev['series'].append(heat)
+            continue
+        if heat is None or 'Splash' in line or 'Página' in line:
+            continue
+        if ev['relay']:
+            m = re.match(r'\s*(\d)\s+(\S.*?)\s+(' + TRX + r'|NT)(?:\s+(25m|50m))?\s+_', line)
+            if m:
+                heat['calles'].append(dict(calle=int(m.group(1)), club=re.sub(r'\s{2,}.*', '', m.group(2)).strip(),
+                                           t=None if m.group(3) == 'NT' else tsec(m.group(3)), piscina=m.group(4)))
+        else:
+            m = re.match(r'\s*(\d)\s+(\S[^\d]*?,[^\d]*?)\s+(\d{2})\s+(\S.*?)\s+(' + TRX + r'|NT)(?:\s+(25m|50m))?\s+_', line)
+            if m:
+                heat['calles'].append(dict(calle=int(m.group(1)), nombre=m.group(2).strip(), yy=m.group(3), club=m.group(4).strip(),
+                                           t=None if m.group(5) == 'NT' else tsec(m.group(5)), piscina=m.group(6)))
+    return events
+
+
+# ------------------------------------------------------------------ pool nacional
+def build_base():
+    pool, clubs, status = C.build_pool(OPT)
+    rows = [anon(r) for r in pool]
+    json.dump(dict(generado=now().isoformat(timespec='minutes'), clubs=clubs, status=status, rows=rows),
+              open(BASE, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'base_pool.json: {len(rows)} filas')
+
+
+def discover_live():
+    """Busca en live.swimrankings.net las fases de la Copa que se están nadando (o ya nadadas) y las asocia a su federación."""
+    found = {}
+    f = os.path.join(C.DATA, 'lsr_home.html')
+    os.makedirs(C.DATA, exist_ok=True)
+    if not C.curl('https://live.swimrankings.net/', f):
+        return found
+    s = open(f, encoding='utf-8', errors='ignore').read()
+    for r in re.findall(r'<tr[^>]*>(.*?)</tr>', s, re.S):
+        t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', r))).strip()
+        href = re.findall(r'href="/(\d+)/"', r)
+        if not href or not ('ESP' in t or '🇪🇸' in t):
+            continue
+        low = t.lower()
+        if 'copa' not in low or not re.search(r'2ª|2a |segunda|divisi', low) or 'dec 2026' not in low:
+            continue
+        for fed, rx in WEB['live_detect'].items():
+            if re.search(rx, low) and fed not in found:
+                found[fed] = f'https://live.swimrankings.net/{href[0]}/'
+    return found
+
+
+def live_pool(base):
+    rows = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
+    status = {k: dict(v) for k, v in base['status'].items()}
+    found = discover_live()
+    live = {}
+    for src in C.CFG['sources']:
+        if not src.get('live'):
+            continue
+        url = src.get('url', '')
+        if 'PENDIENTE' in url or not src.get('enabled'):
+            if src['fed'] in found and src['kind'] == 'result':
+                src = dict(src, url=found[src['fed']], enabled=True)
+            else:
+                continue
+        C.fetch_source(src)
+        res = C.rows_from(C.load_source(src), src['fed'], src)
+        if res:
+            live.setdefault(src['fed'], []).extend(res)
+            live_url = src['url']
+            status.setdefault(src['fed'], {})['live_url'] = live_url
+    for fed, R in live.items():
+        R = [anon(r) for r in R]
+        for r in R:
+            r['ev'] = tuple(r['ev'])
+        keyed = {(r['club'], r['ev'], r['relay']) for r in R}
+        done = {(r['ev'], r['relay']) for r in R}
+        was_proxy = str(status.get(fed, {}).get('base', '')).startswith('proxy')
+        keep = []
+        for r in rows:
+            if r['fed'] != fed:
+                keep.append(r)
+            elif not was_proxy and (r['club'], r['ev'], r['relay']) not in keyed and r['kind'] != 'result':
+                keep.append(r)
+        rows = keep + R
+        st = status.setdefault(fed, {})
+        st['result'] = sorted({C.evname(e) for e, _ in done})
+        st['n_result_events'] = len(done)
+        if was_proxy:
+            st['base'] = 'sin datos'
+    return rows, base['clubs'], status, found
+
+
+# ------------------------------------------------------------------ datos de la web
+def mejor(best, insc25):
+    """La marca de inscripción también es oficial: si es mejor que la que teníamos, manda ella."""
+    if insc25 and (not best or insc25 < best['t'] - 0.004):
+        return dict(t=insc25, tipo='real', fuente='marca de inscripción (listado FNCV)')
+    return best
+
+
+def main(mode):
+    if mode == 'base':
+        build_base()
+    base = json.load(open(BASE, encoding='utf-8'))
+    if mode == 'live':
+        pool, clubs, status, found = live_pool(base)
+    else:
+        pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
+        clubs, status, found = base['clubs'], base['status'], {}
+    ranking, pts, detail = C.score(pool, clubs)
+    real = {c: sum(e['pts'] for e in detail[c] if e['kind'] == 'result') for c in clubs}
+    kinds = {c: collections.Counter(e['kind'] for e in detail[c]) for c in clubs}
+
+    # campo nacional por prueba (sin Castalia): lo que puntúa (2 por club, 1 relevo)
+    campo = {}
+    for ev in C.ORDER:
+        rel = ev in C.REL
+        E = C.top_per_club([p for p in pool if p['ev'] == ev and p['relay'] == rel and p['club'] != FOCUS], 1 if rel else 2)
+        campo[evk(ev)] = sorted([[round(e['time'], 2), e['club'], C.FED_OF[e['club']], KIND[e['kind']]] for e in E])
+
+    # programa y series
+    ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
+    hor = parse_horario(hor_txt) if hor_txt else {}
+    progs = parse_series(ser_txt) if ser_txt else []
+    programa = []
+    for p in progs:
+        programa.append(dict(prueba=p['prueba'], ev=evk(p['ev']), nombre=C.evname(p['ev']), relevo=p['relay'],
+                             sesion=p['sesion']['n'] if p['sesion'] else None, fecha=p['sesion']['fecha'] if p['sesion'] else None,
+                             hora=hor.get(p['prueba']), series=[dict(n=h['n'], de=h['de'], calles=[
+                                 {k: v for k, v in c.items() if k != 'yy'} for c in h['calles']]) for h in p['series']]))
+
+    # nadadores de Castalia
+    key2nick = {(norm(v['apellidos']), v['yy']): k for k, v in CAST['nadadores'].items()}
+    det = collections.defaultdict(list)
+    for e in detail[FOCUS]:
+        det[(evk(e['ev']), e['relay'])].append(e)
+    nad = {}
+    for p in progs:
+        for h in p['series']:
+            for c in h['calles']:
+                if p['relay'] or 'Cst-Cst' not in c['club']:
+                    continue
+                nick = key2nick.get((norm(c['nombre'].split(',')[0]), c['yy']))
+                if not nick:
+                    continue
+                info = CAST['nadadores'][nick]
+                yy = int(c['yy'])
+                year = 1900 + yy if yy > 30 else 2000 + yy
+                cat = 'ABS' if year <= 2006 else ('SUB20' if year <= 2008 else f'J{year}')
+                s = nad.setdefault(nick, dict(id=nick.lower().replace('ñ', 'n'), nombre=info['nombre'], acta=c['nombre'],
+                                              categoria=cat, pruebas=[]))
+                ek = evk(p['ev'])
+                mine = [e for e in det.get((ek, False), []) if norm(e['swimmer'].split(',')[0]) == norm(c['nombre'].split(',')[0])]
+                res = [e for e in mine if e['kind'] == 'result']
+                ent = [e for e in mine if e['kind'] == 'entry']
+                insc25 = round(ent[0]['time'], 2) if ent else (round(c['t'] - C.CONV.get(p['ev'], 0), 2) if c['t'] and c['piscina'] == '50m' else c['t'])
+                s['pruebas'].append(dict(
+                    prueba=p['prueba'], ev=ek, serie=h['n'], series=h['de'], calle=c['calle'], insc=c['t'], insc_piscina=c['piscina'], insc25=insc25,
+                    mejor=mejor(info['best'].get(ek), insc25), minima=CAST['minimas'].get(cat, {}).get(ek),
+                    resultado=dict(t=res[0]['time'], puesto=res[0]['place'], pts=res[0]['pts']) if res else None))
+    relevos = []
+    for p in progs:
+        if not p['relay']:
+            continue
+        for h in p['series']:
+            for c in h['calles']:
+                if 'Cst-Cst' in c['club']:
+                    res = [e for e in det.get((evk(p['ev']), True), []) if e['kind'] == 'result']
+                    relevos.append(dict(prueba=p['prueba'], ev=evk(p['ev']), serie=h['n'], series=h['de'], calle=c['calle'],
+                                        insc=round(c['t'], 2) if c['t'] else None, minima=CAST['minimas_relevos']['ABS'].get(evk(p['ev'])),
+                                        resultado=dict(t=res[0]['time'], puesto=res[0]['place'], pts=res[0]['pts']) if res else None))
+
+    def nice(sw):
+        n = key2nick.get((norm(sw.split(',')[0]), next((v['yy'] for v in CAST['nadadores'].values()
+                                                         if norm(v['apellidos']) == norm(sw.split(',')[0])), None)))
+        return CAST['nadadores'][n]['nombre'] if n else sw
+    castalia = [dict(ev=evk(e['ev']), nombre=C.evname(e['ev']), relevo=e['relay'], nadador=None if e['relay'] else nice(e['swimmer']),
+                     t=round(e['time'], 2), puesto=e['place'], pts=e['pts'], tipo=e['kind']) for ev in C.ORDER
+                for e in sorted(detail[FOCUS], key=lambda x: x['time']) if e['ev'] == ev]
+    feds = []
+    for fed, cal in WEB['calendario'].items():
+        st = status.get(fed, {})
+        feds.append(dict(fed=fed, nombre=C.FEDN[fed], fechas=cal['fechas'], lugar=cal.get('lugar', ''), nota=cal.get('nota', ''),
+                         con_resultados=st.get('n_result_events', 0), base=st.get('base'), directo=st.get('live_url') or found.get(fed)))
+    out = dict(
+        generado=now().isoformat(timespec='seconds'), modo=mode, club=FOCUS,
+        ranking=[dict(club=c, fed=C.FED_OF[c], pts=round(pts[c], 1), reales=round(real[c], 1),
+                      datos={k: v for k, v in kinds[c].items()}) for c in ranking],
+        federaciones=feds, castalia=castalia, campo=campo,
+        eventos={evk(ev): C.evname(ev) for ev in C.ORDER}, orden=[evk(ev) for ev in C.ORDER], relevos_ev=[evk(ev) for ev in C.REL],
+        programa=programa, nadadores=sorted(nad.values(), key=lambda s: s['nombre']), relevos=relevos,
+        categorias=CAST['categorias'], minimas_fuente=CAST['minimas_fuente'], minimas_url=CAST['minimas_url'],
+        fuentes=dict(series=WEB['series_url'], horario=WEB['horario_url'], inscritos=WEB['inscritos_url']))
+    json.dump(out, open(OUTF, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    pos = ranking.index(FOCUS) + 1
+    print(f'datos.json ({mode}): Castalia {pos}º con {pts[FOCUS]:.1f} (reales {real[FOCUS]:.1f}); nadadores {len(nad)}, relevos {len(relevos)}; '
+          f'directo detectado: {found or "-"}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'live')

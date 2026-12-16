@@ -1,0 +1,24 @@
+{
+ "_info": "Configuración de la web. series/horario/inscritos: PDFs de la FNCV de la fase de Castellón. live_detect: palabras para reconocer en live.swimrankings.net la fase de cada federación (la Copa 2ª División de diciembre de 2026).",
+ "series_url": "https://www.fncv.es/archivos//natacion/competiciones/series/cas/1957_seriescopa2D.pdf",
+ "horario_url": "https://www.fncv.es/archivos//natacion/competiciones/timing/cas/1957_1957_horariocopa2.pdf",
+ "inscritos_url": "https://www.fncv.es/archivos//natacion/competiciones/inscripciones/cas/1957_inscripcopa5.pdf",
+ "live_detect": {
+  "CV": "castell|c\\.v\\.|valencian|fncv",
+  "GAL": "santiago|compostela|galicia|galega|fegan",
+  "MAD": "legan[eé]s|madrid",
+  "CYL": "valladolid|parquesol|castilla y le"
+ },
+ "calendario": {
+  "CAT": {"fechas": "28-29/11", "lugar": "Sant Feliu", "nota": "Nadada"},
+  "MUR": {"fechas": "28-29/11", "lugar": "Cartagena", "nota": "Nadada (Murcia y Castilla-La Mancha)"},
+  "CYL": {"fechas": "12-13/12", "lugar": "Valladolid", "nota": "Nadada, sin resultados públicos: se usa la temporada pasada"},
+  "GAL": {"fechas": "18-20/12", "lugar": "Santiago", "nota": "A la vez que nosotros"},
+  "MAD": {"fechas": "18-20/12", "lugar": "Leganés", "nota": "A la vez que nosotros"},
+  "CV":  {"fechas": "19-20/12", "lugar": "Castellón", "nota": "Nuestra fase"},
+  "AND": {"fechas": "", "nota": "Sin datos: se usa la temporada pasada"},
+  "ARA": {"fechas": "", "nota": "Sin datos: se usa la temporada pasada"},
+  "CAN": {"fechas": "", "nota": "Sin datos: se usan temporadas pasadas"},
+  "PVN": {"fechas": "", "nota": "Sin datos: se usa la temporada pasada"}
+ }
+}

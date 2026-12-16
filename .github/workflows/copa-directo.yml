@@ -1,0 +1,31 @@
+# Actualiza copa/datos.json (web https://n4ch0p0.github.io/copa/) con los resultados en directo de la Copa de España 2ª División.
+# Se ejecuta solo cada 10 minutos del 18 al 21 de diciembre (horas UTC: 7:00-22:59) y también a mano desde la pestaña Actions
+# ("Run workflow"), por ejemplo desde la app de GitHub en el móvil.
+name: Copa en directo
+on:
+  schedule:
+    - cron: '*/10 7-22 18-21 12 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: copa-directo
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Descargar resultados y generar datos
+        run: python3 copa/motor/build_web.py live
+      - name: Publicar si ha cambiado algo
+        run: |
+          git config user.name "copa-directo"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add copa/datos.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Copa en directo: datos $(date -u +%H:%M) UTC"
+          git pull --rebase -q && git push

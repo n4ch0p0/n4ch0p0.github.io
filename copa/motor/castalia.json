@@ -1,0 +1,963 @@
+{
+ "nadadores": {
+  "GUTI": {
+   "apellidos": "GUTIERREZ RODRIGO",
+   "yy": "10",
+   "nombre": "Marc Gutiérrez (Guti)",
+   "best": {
+    "50FLY": {
+     "t": 29.29,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "100IM": {
+     "t": 64.71,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FR": {
+     "t": 56.21,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100BK": {
+     "t": 60.62,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 1:03.57)"
+    },
+    "50FR": {
+     "t": 26.81,
+     "tipo": "real",
+     "fuente": "2º Liga Infantil y Mayores (en 50 m: 27.22; crono manual (+0,19/0,29))"
+    },
+    "200IM": {
+     "t": 143.33,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50BK": {
+     "t": 26.75,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 28.20)"
+    },
+    "200FR": {
+     "t": 124.01,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:07.58)"
+    },
+    "200BK": {
+     "t": 138.83,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:24.23)"
+    },
+    "100FLY": {
+     "t": 65.0,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "400FR": {
+     "t": 290.81,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 4:57.62; crono manual (+0,19/0,29))"
+    },
+    "200BR": {
+     "t": 184.88,
+     "tipo": "real",
+     "fuente": "LVI TROFEU SANT PASCUAL (en 50 m: 3:09.69; crono manual (+0,19/0,29))"
+    },
+    "100BR": {
+     "t": 77.34,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "800FR": {
+     "t": 589.54,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "PAU": {
+   "apellidos": "ORDAZ CRUZ",
+   "yy": "06",
+   "nombre": "Pau Ordaz",
+   "best": {
+    "200BR": {
+     "t": 139.79,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:24.79)"
+    },
+    "200IM": {
+     "t": 124.22,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50BR": {
+     "t": 30.0,
+     "tipo": "real",
+     "fuente": "XXXI TROFEO MEMORIAL PASCUAL ROMAN (en 50 m: 30.74)"
+    },
+    "50BK": {
+     "t": 27.87,
+     "tipo": "real",
+     "fuente": "VI TROFEO 226ERS"
+    },
+    "50FLY": {
+     "t": 25.93,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "100IM": {
+     "t": 57.59,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FR": {
+     "t": 51.11,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO JUNIOR Y ABSOLUTO DE VERANO 2026 (en 50 m: 52.81)"
+    },
+    "100FLY": {
+     "t": 57.31,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO JUNIOR Y ABSOLUTO DE VERANO 2026 (en 50 m: 58.71)"
+    },
+    "400IM": {
+     "t": 271.01,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50FR": {
+     "t": 23.78,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO JUNIOR Y ABSOLUTO DE VERANO 2026 (en 50 m: 24.48)"
+    },
+    "400FR": {
+     "t": 248.58,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100BR": {
+     "t": 64.48,
+     "tipo": "real",
+     "fuente": "3º LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200FR": {
+     "t": 117.54,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:01.11)"
+    },
+    "200BK": {
+     "t": 133.97,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:19.37)"
+    },
+    "200FLY": {
+     "t": 130.6,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100BK": {
+     "t": 59.91,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "GIS": {
+   "apellidos": "GISBERT TENA",
+   "yy": "97",
+   "nombre": "Carlos Gisbert",
+   "best": {
+    "50BK": {
+     "t": 25.57,
+     "tipo": "real",
+     "fuente": "Autonómico Máster Invierno FNCV (17-18/1/2026, 25 m)"
+    },
+    "100BK": {
+     "t": 55.41,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100FR": {
+     "t": 50.61,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50FR": {
+     "t": 23.32,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50FLY": {
+     "t": 25.31,
+     "tipo": "real",
+     "fuente": "Cto. España Máster Invierno (Castellón, 5-8/2/2026, 25 m)"
+    },
+    "100IM": {
+     "t": 59.0,
+     "tipo": "real",
+     "fuente": "1ª Jornada Liga Promoción (8/11/2025, manual) (crono manual (+0,19/0,29))"
+    },
+    "200FR": {
+     "t": 117.85,
+     "tipo": "real",
+     "fuente": "3ª Jornada Liga Promoción (28/3/2026, manual) (crono manual (+0,19/0,29))"
+    },
+    "100FLY": {
+     "t": 57.93,
+     "tipo": "real",
+     "fuente": "3ª Jornada Liga Promoción (28/3/2026, manual) (crono manual (+0,19/0,29))"
+    },
+    "200IM": {
+     "t": 134.76,
+     "tipo": "real",
+     "fuente": "2ª Jornada Liga Promoción (14/12/2025, manual) (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "OLIVER": {
+   "apellidos": "TAUTIVA CIFUENTES",
+   "yy": "07",
+   "nombre": "Oliver Tautiva",
+   "best": {
+    "100BK": {
+     "t": 56.17,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100FR": {
+     "t": 52.13,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50BK": {
+     "t": 25.89,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50FR": {
+     "t": 24.03,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "100FLY": {
+     "t": 58.06,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "200IM": {
+     "t": 142.75,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 2:26.01; crono manual (+0,19/0,29))"
+    },
+    "200BK": {
+     "t": 127.42,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "200FR": {
+     "t": 117.63,
+     "tipo": "real",
+     "fuente": "XIV TROFEO REAL CLUB NATACIÓN DELFÍN (en 50 m: 2:01.20)"
+    },
+    "400FR": {
+     "t": 259.1,
+     "tipo": "real",
+     "fuente": "LVI TROFEU SANT PASCUAL (en 50 m: 4:25.91; crono manual (+0,19/0,29))"
+    },
+    "50FLY": {
+     "t": 26.11,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "1500FR": {
+     "t": 1025.85,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100IM": {
+     "t": 60.46,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50BR": {
+     "t": 33.29,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "800FR": {
+     "t": 539.46,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "HECTOR": {
+   "apellidos": "VALDIVIESO CLARAMONTE",
+   "yy": "09",
+   "nombre": "Héctor Valdivieso",
+   "best": {
+    "50FLY": {
+     "t": 25.71,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 26.13)"
+    },
+    "200IM": {
+     "t": 126.66,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50BR": {
+     "t": 30.73,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 31.47)"
+    },
+    "100FR": {
+     "t": 53.09,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50BK": {
+     "t": 26.97,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "200FLY": {
+     "t": 129.78,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100FLY": {
+     "t": 56.68,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 58.08)"
+    },
+    "200FR": {
+     "t": 115.85,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 1:59.23; crono manual (+0,19/0,29))"
+    },
+    "200BR": {
+     "t": 153.48,
+     "tipo": "real",
+     "fuente": "LVI TROFEU SANT PASCUAL (en 50 m: 2:38.29; crono manual (+0,19/0,29))"
+    },
+    "400IM": {
+     "t": 290.61,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "400FR": {
+     "t": 261.54,
+     "tipo": "real",
+     "fuente": "XXXI TROFEO MEMORIAL PASCUAL ROMAN (en 50 m: 4:28.54)"
+    },
+    "100BK": {
+     "t": 57.99,
+     "tipo": "real",
+     "fuente": "3º LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100BR": {
+     "t": 67.19,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200BK": {
+     "t": 127.7,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100IM": {
+     "t": 58.05,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "800FR": {
+     "t": 550.66,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "LEO": {
+   "apellidos": "MAZA RODRIGUEZ",
+   "yy": "10",
+   "nombre": "Leonardo Maza",
+   "best": {
+    "100BK": {
+     "t": 66.13,
+     "tipo": "real",
+     "fuente": "XIV TROFEO REAL CLUB NATACIÓN DELFÍN (en 50 m: 1:09.08)"
+    },
+    "50FLY": {
+     "t": 28.32,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 28.74)"
+    },
+    "100IM": {
+     "t": 67.9,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FLY": {
+     "t": 61.69,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 1:03.09)"
+    },
+    "200FLY": {
+     "t": 140.99,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50BK": {
+     "t": 31.14,
+     "tipo": "real",
+     "fuente": "XIV TROFEO REAL CLUB NATACIÓN DELFÍN (en 50 m: 32.59)"
+    },
+    "200BK": {
+     "t": 146.59,
+     "tipo": "real",
+     "fuente": "XXXI TROFEO MEMORIAL PASCUAL ROMAN (en 50 m: 2:31.99)"
+    },
+    "400FR": {
+     "t": 296.54,
+     "tipo": "real",
+     "fuente": "3º LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "800FR": {
+     "t": 594.51,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FR": {
+     "t": 58.34,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 1:00.04)"
+    },
+    "200IM": {
+     "t": 150.67,
+     "tipo": "real",
+     "fuente": "LVI TROFEU SANT PASCUAL (en 50 m: 2:33.93; crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "TOMAS": {
+   "apellidos": "GAMIR FORTUNO",
+   "yy": "11",
+   "nombre": "Tomás Gamir",
+   "best": {
+    "50FLY": {
+     "t": 27.99,
+     "tipo": "real",
+     "fuente": "XXXI TROFEO MEMORIAL PASCUAL ROMAN (en 50 m: 28.41)"
+    },
+    "200IM": {
+     "t": 135.83,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:19.28)"
+    },
+    "100IM": {
+     "t": 61.64,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FR": {
+     "t": 53.6,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 55.30)"
+    },
+    "200FR": {
+     "t": 117.91,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:01.48)"
+    },
+    "400IM": {
+     "t": 291.65,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100FLY": {
+     "t": 61.1,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 1:02.31; crono manual (+0,19/0,29))"
+    },
+    "200FLY": {
+     "t": 140.17,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50FR": {
+     "t": 26.09,
+     "tipo": "real",
+     "fuente": "XXXI TROFEO MEMORIAL PASCUAL ROMAN (en 50 m: 26.79)"
+    },
+    "400FR": {
+     "t": 251.19,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200BK": {
+     "t": 140.33,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "1500FR": {
+     "t": 1046.96,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "800FR": {
+     "t": 526.26,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200BR": {
+     "t": 153.89,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100BK": {
+     "t": 64.09,
+     "tipo": "real",
+     "fuente": "LVI TROFEU SANT PASCUAL (en 50 m: 1:06.85; crono manual (+0,19/0,29))"
+    },
+    "100BR": {
+     "t": 72.64,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "SAUL": {
+   "apellidos": "AGOST CABEDO",
+   "yy": "08",
+   "nombre": "Saúl Agost",
+   "best": {
+    "100FR": {
+     "t": 56.75,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200IM": {
+     "t": 145.01,
+     "tipo": "real",
+     "fuente": "1º Liga Infantil y Mayores (crono manual (+0,19/0,29))"
+    },
+    "50BK": {
+     "t": 29.13,
+     "tipo": "real",
+     "fuente": "XXXI TROFEO MEMORIAL PASCUAL ROMAN (en 50 m: 30.58)"
+    },
+    "100IM": {
+     "t": 66.03,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "200BK": {
+     "t": 137.89,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "200FR": {
+     "t": 123.21,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:06.78)"
+    },
+    "800FR": {
+     "t": 548.27,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100BR": {
+     "t": 78.88,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100BK": {
+     "t": 64.16,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 1:06.92; crono manual (+0,19/0,29))"
+    },
+    "100FLY": {
+     "t": 67.89,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "1500FR": {
+     "t": 1060.47,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50FLY": {
+     "t": 29.77,
+     "tipo": "real",
+     "fuente": "XIV TROFEO REAL CLUB NATACIÓN DELFÍN (en 50 m: 30.19)"
+    },
+    "400FR": {
+     "t": 268.73,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "MARIO": {
+   "apellidos": "DE ANDRES NUNEZ ROMERO",
+   "yy": "04",
+   "nombre": "Mario de Andrés",
+   "best": {
+    "50BR": {
+     "t": 28.29,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "50FLY": {
+     "t": 25.87,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100IM": {
+     "t": 59.15,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100BR": {
+     "t": 63.03,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "200BR": {
+     "t": 146.85,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "200FR": {
+     "t": 122.65,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "50FR": {
+     "t": 25.28,
+     "tipo": "real",
+     "fuente": "2º Liga Infantil y Mayores (en 50 m: 25.69; crono manual (+0,19/0,29))"
+    },
+    "200IM": {
+     "t": 139.12,
+     "tipo": "real",
+     "fuente": "3º LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FR": {
+     "t": 52.94,
+     "tipo": "real",
+     "fuente": "2º Liga Infantil y Mayores (en 50 m: 54.45; crono manual (+0,19/0,29))"
+    },
+    "100FLY": {
+     "t": 61.24,
+     "tipo": "real",
+     "fuente": "LVI TROFEU SANT PASCUAL (en 50 m: 1:02.45; crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "NASRO": {
+   "apellidos": "BELHADRI",
+   "yy": "06",
+   "nombre": "Nasrallah Belhadri",
+   "best": {
+    "50FLY": {
+     "t": 26.85,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "50FR": {
+     "t": 25.32,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "100FLY": {
+     "t": 61.83,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "50BR": {
+     "t": 30.25,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "200BR": {
+     "t": 147.47,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100BR": {
+     "t": 66.56,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO JUNIOR Y ABSOLUTO DE INVIERNO 2026 (en 50 m: 1:08.81)"
+    },
+    "100IM": {
+     "t": 62.99,
+     "tipo": "real",
+     "fuente": "Copa Autonómica Clubs División Honor"
+    },
+    "100FR": {
+     "t": 59.44,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200IM": {
+     "t": 152.21,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 2:35.66)"
+    }
+   }
+  },
+  "ANTOÑON": {
+   "apellidos": "ANTONON RODRIGUEZ",
+   "yy": "99",
+   "nombre": "Víctor Antoñón",
+   "best": {
+    "50FLY": {
+     "t": 24.57,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FR": {
+     "t": 51.16,
+     "tipo": "real",
+     "fuente": "Cto. España Máster Verano (Logroño, 2-5/7/2026, 50 m) (en 50 m: 52.86)"
+    },
+    "50FR": {
+     "t": 23.01,
+     "tipo": "real",
+     "fuente": "Cto. España Máster Verano (Logroño, 2-5/7/2026, 50 m) (en 50 m: 23.71)"
+    },
+    "100FLY": {
+     "t": 58.36,
+     "tipo": "estimada",
+     "fuente": "ESTIMADA desde sus parciales de 100 mariposa lanzados en 50 m (59.16 / 59.48)"
+    },
+    "50BK": {
+     "t": 26.53,
+     "tipo": "real",
+     "fuente": "Cto. España Máster Verano (Logroño, 2-5/7/2026, 50 m) (en 50 m: 27.98)"
+    },
+    "100BK": {
+     "t": 58.91,
+     "tipo": "real",
+     "fuente": "Cto. España Máster Invierno (Castellón, 5-8/2/2026, 25 m)"
+    }
+   }
+  },
+  "JORDI": {
+   "apellidos": "BOERO QUINTANILLA",
+   "yy": "11",
+   "nombre": "Jordi Boero",
+   "best": {
+    "50FR": {
+     "t": 29.12,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "50BR": {
+     "t": 30.71,
+     "tipo": "real",
+     "fuente": "Trofeo Internacional Castalia Castellón (en 50 m: 31.45)"
+    },
+    "50FLY": {
+     "t": 32.7,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100BR": {
+     "t": 68.03,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO INFANTIL DE VERANO 2026 (en 50 m: 1:10.28)"
+    },
+    "100IM": {
+     "t": 71.58,
+     "tipo": "real",
+     "fuente": "1ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "200BR": {
+     "t": 150.29,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO INFANTIL DE VERANO 2026 (en 50 m: 2:35.29)"
+    },
+    "200FR": {
+     "t": 144.02,
+     "tipo": "real",
+     "fuente": "2º Liga Infantil y Mayores (en 50 m: 2:27.40; crono manual (+0,19/0,29))"
+    },
+    "200IM": {
+     "t": 148.6,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO INFANTIL DE VERANO 2026 (en 50 m: 2:32.05)"
+    },
+    "100FR": {
+     "t": 64.0,
+     "tipo": "real",
+     "fuente": "2ª JORNADA LIGA INFANTIL Y MAYORES (crono manual (+0,19/0,29))"
+    },
+    "100FLY": {
+     "t": 76.43,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 1:17.64; crono manual (+0,19/0,29))"
+    },
+    "400FR": {
+     "t": 320.25,
+     "tipo": "real",
+     "fuente": "4º Liga Infantil y Mayores (en 50 m: 5:27.06; crono manual (+0,19/0,29))"
+    }
+   }
+  },
+  "LUIS": {
+   "apellidos": "RIBERA HERNANDEZ",
+   "yy": "05",
+   "nombre": "Luis Ribera",
+   "best": {
+    "50BK": {
+     "t": 30.71,
+     "tipo": "real",
+     "fuente": "1º Liga Infantil y Mayores (crono manual (+0,19/0,29))"
+    },
+    "50FLY": {
+     "t": 25.99,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "100IM": {
+     "t": 67.07,
+     "tipo": "real",
+     "fuente": "1º Liga Infantil y Mayores (crono manual (+0,19/0,29))"
+    },
+    "50FR": {
+     "t": 23.49,
+     "tipo": "real",
+     "fuente": "XXII TROFEO INTERNACIONAL CASTALIA CASTELLóN TICC2025"
+    },
+    "100FR": {
+     "t": 52.1,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO JUNIOR Y ABSOLUTO DE INVIERNO 2026 (en 50 m: 53.80)"
+    },
+    "200FR": {
+     "t": 121.16,
+     "tipo": "real",
+     "fuente": "CAMPEONATO AUTONÓMICO JUNIOR Y ABSOLUTO DE INVIERNO 2026 (en 50 m: 2:04.73)"
+    }
+   }
+  }
+ },
+ "minimas": {
+  "ABS": {
+   "50FR": 22.5,
+   "100FR": 49.95,
+   "200FR": 109.95,
+   "400FR": 235.95,
+   "800FR": 494.9,
+   "1500FR": 952.25,
+   "50BK": 25.55,
+   "100BK": 54.85,
+   "200BK": 121.65,
+   "50BR": 28.5,
+   "100BR": 63.1,
+   "200BR": 137.25,
+   "50FLY": 23.95,
+   "100FLY": 54.0,
+   "200FLY": 124.35,
+   "200IM": 124.85,
+   "400IM": 270.05
+  },
+  "SUB20": {
+   "50FR": 23.0,
+   "100FR": 51.0,
+   "200FR": 112.65,
+   "400FR": 240.0,
+   "800FR": 504.25,
+   "1500FR": 961.0,
+   "50BK": 26.05,
+   "100BK": 55.55,
+   "200BK": 123.05,
+   "50BR": 29.3,
+   "100BR": 64.3,
+   "200BR": 139.9,
+   "50FLY": 24.65,
+   "100FLY": 54.95,
+   "200FLY": 126.35,
+   "200IM": 126.45,
+   "400IM": 274.9
+  },
+  "J2009": {
+   "50FR": 23.2,
+   "100FR": 51.7,
+   "200FR": 114.1,
+   "400FR": 241.55,
+   "800FR": 511.7,
+   "1500FR": 973.0,
+   "50BK": 26.5,
+   "100BK": 56.5,
+   "200BK": 124.45,
+   "50BR": 29.8,
+   "100BR": 66.05,
+   "200BR": 141.65,
+   "50FLY": 25.15,
+   "100FLY": 56.4,
+   "200FLY": 127.75,
+   "200IM": 128.1,
+   "400IM": 277.6
+  },
+  "J2010": {
+   "50FR": 23.7,
+   "100FR": 52.45,
+   "200FR": 116.1,
+   "400FR": 246.0,
+   "800FR": 516.7,
+   "1500FR": 988.5,
+   "50BK": 27.2,
+   "100BK": 57.5,
+   "200BK": 126.75,
+   "50BR": 30.25,
+   "100BR": 67.05,
+   "200BR": 143.75,
+   "50FLY": 25.7,
+   "100FLY": 57.15,
+   "200FLY": 129.35,
+   "200IM": 130.45,
+   "400IM": 281.75
+  },
+  "J2011": {
+   "50FR": 24.15,
+   "100FR": 53.55,
+   "200FR": 117.85,
+   "400FR": 250.6,
+   "800FR": 523.75,
+   "1500FR": 1003.8,
+   "50BK": 27.45,
+   "100BK": 58.7,
+   "200BK": 128.45,
+   "50BR": 30.75,
+   "100BR": 68.3,
+   "200BR": 146.7,
+   "50FLY": 25.85,
+   "100FLY": 58.7,
+   "200FLY": 133.95,
+   "200IM": 132.5,
+   "400IM": 287.6
+  }
+ },
+ "minimas_relevos": {
+  "ABS": {
+   "4x100FR": 201.9,
+   "4x200FR": 445.2,
+   "4x100IM": 223.85
+  }
+ },
+ "categorias": {
+  "ABS": "Absoluto (nacidos 2006 y antes)",
+  "SUB20": "Sub-20 (2007-2008)",
+  "J2009": "Júnior 18 años (2009)",
+  "J2010": "Júnior 17 años (2010)",
+  "J2011": "Júnior 16 años (2011)"
+ },
+ "minimas_fuente": "Normativa RFEN 27-402: XXVII Cto. España Absoluto Open P50 y XLIII Cto. España Junior P50 (5-9/3/2027, Sabadell). Tabla \"B\" piscina 25 m, electrónico; marcas acreditadas del 05/01/2026 al 14/02/2027.",
+ "minimas_url": "https://intranet.rfen.es/upload/sectionFiles/1795172021_9019.pdf"
+}
