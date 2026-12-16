@@ -196,7 +196,7 @@ def to_scm(time_s, dist, stroke, course):
 def rows_from(swims, fed, src):
     out = []
     for s in swims:
-        if s['g'] != 'M' or s['time'] is None:
+        if s['g'] != 'M' or s['time'] is None or (s['dist'], s['stroke']) not in ORDER:
             continue
         c = club_of(s['club_raw'], fed)
         if not c:

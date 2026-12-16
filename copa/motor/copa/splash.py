@@ -180,6 +180,9 @@ TIME_ONLY_RX = re.compile(r'^\s*(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])
 def pond(m, t):
     """Listados FNCV: '1:58.82 50m 1:55.32' -> usar la marca ponderada (ya convertida a 25 m)."""
     mm = re.match(r'\s*50m\s+(' + TIME_RX + r')', m.group('rest') or '')
+    if not mm:
+        # Listas de salida de Splash: '2:05.05  2:01.55  50m' (marca de inscripción y la misma convertida a 25 m)
+        mm = re.match(r'\s*(' + TIME_RX + r')\s+(?:25|50)m\s*$', m.group('rest') or '')
     return tsec(mm.group(1)) if (mm and t is not None) else t
 
 

@@ -51,6 +51,16 @@
    "label": "Madrid: listado inicial de inscritos (fase 18-20/12, Leganés)"
   },
   {
+   "id": "ARA_ins",
+   "fed": "ARA",
+   "kind": "entry",
+   "type": "local",
+   "enabled": true,
+   "live": false,
+   "url": "https://fanaragon.com/xiii-cto-aragon-de-clubes/",
+   "label": "Aragón: lista de salida de la XXIII Copa Aragón de Clubes (Zaragoza, 18-20/12/2026), PDF de fanaragon.com descargado a mano (fanaragon.com no deja descargar desde aquí)"
+  },
+  {
    "id": "CV_actas",
    "fed": "CV",
    "kind": "estimate",
