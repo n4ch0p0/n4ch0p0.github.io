@@ -120,6 +120,16 @@
    "label": "País Vasco/Navarra: resultados de la Copa de Euskal Herria (Tolosa, 28-29/11/2026), completos, de swimrankings.net (meetId=662197) guardados a mano en PDF y pasados a data/PVN_res/*.csv"
   },
   {
+   "id": "CAN_res",
+   "fed": "CAN",
+   "kind": "result",
+   "type": "csv",
+   "enabled": true,
+   "live": false,
+   "url": "",
+   "label": "Canarias: resultados de la Copa Canaria de Clubes, Fase Previa (Las Palmas de G.C. y Santa Cruz de Tenerife, 21-22/11/2026), de swimrankings.net, pasados a mano desde capturas a data/CAN_res/*.csv (solo los clubes de 2ª)"
+  },
+  {
    "id": "P2526_2D",
    "fed": "*",
    "kind": "proxy",
