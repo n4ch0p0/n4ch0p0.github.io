@@ -117,7 +117,7 @@
    "enabled": true,
    "live": false,
    "url": "",
-   "label": "País Vasco/Navarra: resultados provisionales de la Copa de Euskal Herria (Tolosa, 28-29/11/2026), solo los 7 primeros de cada prueba, copiados de capturas de SplashMe (data/PVN_res/*.csv)"
+   "label": "País Vasco/Navarra: resultados de la Copa de Euskal Herria (Tolosa, 28-29/11/2026), completos, de swimrankings.net (meetId=662197) guardados a mano en PDF y pasados a data/PVN_res/*.csv"
   },
   {
    "id": "P2526_2D",
