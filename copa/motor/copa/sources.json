@@ -1,0 +1,258 @@
+{
+ "_info": "Fuentes de datos. kind: result (resultados reales) > entry (lista de inscritos) > estimate (estimación CV con actas FNCV) (las fuentes proxy de temporadas anteriores están desactivadas: una federación sin datos de esta temporada cuenta como \"sin datos\"). type: csv | local | pdf | pdfseq | splash_index | rfen2425 | fncv_actas. live=true -> se vuelve a descargar en cada 'fetch'. Para añadir una fase en directo de live.swimrankings.net: type splash_index, url https://live.swimrankings.net/<ID>/, kind result, live true.",
+ "focus_club": "Castalia Castellón (Cst-Cst)",
+ "estimate_window": [
+  20251001,
+  20261209
+ ],
+ "sources": [
+  {
+   "id": "CAT_res",
+   "fed": "CAT",
+   "kind": "result",
+   "type": "pdfseq",
+   "enabled": true,
+   "live": false,
+   "url": "https://competicions.natacio.cat/2027/FTCOPARFEN2DHIDE/ResultList_{n}.pdf",
+   "n": [
+    1,
+    46
+   ],
+   "label": "Cataluña: resultados fase territorial (Sant Feliu, 28-29/11/2026)"
+  },
+  {
+   "id": "MUR_res",
+   "fed": "MUR",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": true,
+   "live": false,
+   "url": "https://live.swimrankings.net/11935/",
+   "label": "Murcia/CLM: resultados (Cartagena, 28-29/11/2026), provisionales"
+  },
+  {
+   "id": "GAL_ins",
+   "fed": "GAL",
+   "kind": "entry",
+   "type": "pdf",
+   "enabled": true,
+   "live": false,
+   "url": "https://www.fegan.org/fegan/tprd/2627/snat/res/20261218_copa_esp_div2/informe_inscricions_proba_v03.pdf",
+   "label": "Galicia: inscritos v03 (fase 18-20/12, Santiago). Comprobar si sale v04, v05..."
+  },
+  {
+   "id": "MAD_ins",
+   "fed": "MAD",
+   "kind": "entry",
+   "type": "pdf",
+   "enabled": true,
+   "live": false,
+   "url": "https://www.federacionmadridnatacion.es/images/COMPETICIONES/TEMPORADA_26-27/NATACION/SERIES/LISTADO_INICIAL_POR_PRUEBA_Y_CLUB.pdf",
+   "label": "Madrid: listado inicial de inscritos (fase 18-20/12, Leganés)"
+  },
+  {
+   "id": "ARA_ins",
+   "fed": "ARA",
+   "kind": "entry",
+   "type": "local",
+   "enabled": true,
+   "live": false,
+   "url": "http://fanaragon.com/Splash/C_%20COPAARAGON2627/",
+   "label": "Aragón: lista de salida de la XXIII Copa Aragón de Clubes (Zaragoza, 18-20/12/2026), PDF descargado a mano de fanaragon.com"
+  },
+  {
+   "id": "CV_actas",
+   "fed": "CV",
+   "kind": "estimate",
+   "type": "fncv_actas",
+   "enabled": false,
+   "live": false,
+   "label": "C. Valenciana: actas FNCV 2025/26 y 2026/27 para estimar alineaciones (hasta que salga la lista de inscritos) (desactivada en la web: ya hay inscritos)"
+  },
+  {
+   "id": "CV_ins",
+   "fed": "CV",
+   "kind": "entry",
+   "type": "pdf",
+   "enabled": true,
+   "live": false,
+   "url": "https://www.fncv.es/archivos//natacion/competiciones/inscripciones/cas/1957_inscripcopa5.pdf",
+   "label": "C. Valenciana: lista de inscritos (fase 19-20/12, Castellón)"
+  },
+  {
+   "id": "CV_live",
+   "fed": "CV",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": false,
+   "live": true,
+   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "label": "C. Valenciana: resultados EN DIRECTO (fase 19-20/12, Castellón)"
+  },
+  {
+   "id": "GAL_live",
+   "fed": "GAL",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": false,
+   "live": true,
+   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "label": "Galicia: resultados en directo (18-20/12)"
+  },
+  {
+   "id": "MAD_live",
+   "fed": "MAD",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": false,
+   "live": true,
+   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "label": "Madrid: resultados en directo (18-20/12)"
+  },
+  {
+   "id": "ARA_live",
+   "fed": "ARA",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": true,
+   "live": true,
+   "url": "http://fanaragon.com/Splash/C_%20COPAARAGON2627/",
+   "label": "Aragón: resultados en directo de la XXIII Copa Aragón de Clubes (Zaragoza, 18-20/12), web de Splash en fanaragon.com (por http: por https la conexión se corta). pruebas: números de las pruebas masculinas",
+   "pruebas": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46
+   ]
+  },
+  {
+   "id": "AND_live",
+   "fed": "AND",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": false,
+   "live": true,
+   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "label": "Andalucía: resultados en directo, si su fase aparece en live.swimrankings.net (fecha sin confirmar)"
+  },
+  {
+   "id": "CYL_res",
+   "fed": "CYL",
+   "kind": "result",
+   "type": "local",
+   "enabled": true,
+   "live": false,
+   "url": "https://fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/",
+   "label": "Castilla y León: resultados (12-13/12/2026, Parquesol, Valladolid). Publicados en fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/ (bloquea descargas automáticas): los 46 ResultList_N.pdf se bajaron a mano y su texto va en data/CYL_res/"
+  },
+  {
+   "id": "PVN_res",
+   "fed": "PVN",
+   "kind": "result",
+   "type": "csv",
+   "enabled": true,
+   "live": false,
+   "url": "",
+   "label": "País Vasco/Navarra: resultados de la Copa de Euskal Herria (Tolosa, 28-29/11/2026), completos, de swimrankings.net (meetId=662197) guardados a mano en PDF y pasados a data/PVN_res/*.csv"
+  },
+  {
+   "id": "CAN_res",
+   "fed": "CAN",
+   "kind": "result",
+   "type": "csv",
+   "enabled": true,
+   "live": false,
+   "url": "",
+   "label": "Canarias: resultados de la Copa Canaria de Clubes, Fase Previa (Las Palmas de G.C. y Santa Cruz de Tenerife, 21-22/11/2026), de swimrankings.net, pasados a mano desde capturas a data/CAN_res/*.csv (solo los clubes de 2ª)"
+  },
+  {
+   "id": "AND_res",
+   "fed": "AND",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": true,
+   "live": false,
+   "url": "https://fanatacion.es/resultados/andalucia/26_27/COPA_1DIV/",
+   "label": "Andalucía: resultados de la Copa Andalucía de Clubes 26-27, 1ª División andaluza (Dos Hermanas, 31/10-1/11/2026): CN Churriana y C. Náutico Sevilla"
+  },
+  {
+   "id": "AND_res2",
+   "fed": "AND",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": true,
+   "live": false,
+   "url": "https://fanatacion.es/resultados/andalucia/26_27/COPA_2DIV/",
+   "label": "Andalucía: resultados de la Copa Andalucía de Clubes 26-27, 2ª División andaluza (Dos Hermanas, 31/10-1/11/2026): CN Axarquía"
+  },
+  {
+   "id": "P2526_2D",
+   "fed": "*",
+   "kind": "proxy",
+   "type": "splash_index",
+   "enabled": false,
+   "live": false,
+   "url": "https://campeonatos.rfen.es/25-26/2_division/index.html",
+   "label": "Referencia: Copa 2ª División 2025-26 (resultados nacionales) (DESACTIVADA: no se usan resultados de otras temporadas)"
+  },
+  {
+   "id": "P2526_1D",
+   "fed": "*",
+   "kind": "proxy",
+   "type": "splash_index",
+   "enabled": false,
+   "live": false,
+   "url": "https://campeonatos.rfen.es/25-26/1_div/index.html",
+   "label": "Referencia: Copa 1ª División 2025-26 (para clubes que han bajado, p. ej. CN Las Palmas) (DESACTIVADA: no se usan resultados de otras temporadas)"
+  },
+  {
+   "id": "P2425_2D",
+   "fed": "*",
+   "kind": "proxy",
+   "type": "rfen2425",
+   "enabled": false,
+   "live": false,
+   "url": "https://campeonatos.rfen.es/24-25/2_division/resultados_masculinos_2D.pdf",
+   "label": "Referencia: Copa 2ª División 2024-25 (DESACTIVADA: no se usan resultados de otras temporadas)"
+  }
+ ],
+ "proxy_feds": [
+  "AND",
+  "ARA",
+  "CAN",
+  "CYL",
+  "PVN"
+ ],
+ "exclude_clubs": [
+  "CN Xirivella"
+ ],
+ "fncv_pages": [
+  "natacion-competiciones-autonomicas",
+  "natacion-ligas",
+  "natacion-trofeos-clubes",
+  "natacion-trofeos-federativos"
+ ],
+ "fncv_seasons": [
+  8,
+  9
+ ]
+}

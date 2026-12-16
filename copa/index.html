@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="robots" content="noindex">
+<title>Copa de España 2ª · Castalia</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">C</div>
+      <div>
+        <h1>Copa de España 2ª División</h1>
+        <p class="sub">Castalia Castellón · masculino · fase C. Valenciana, Castellón 19-20/12</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="nadadores" aria-selected="true">Nadadores</button>
+      <button role="tab" data-tab="directo">En directo</button>
+      <button role="tab" data-tab="equipo">Equipo</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="estado" class="estado">Cargando datos…</p>
+  <section id="nadadores" class="panel"></section>
+  <section id="directo" class="panel" hidden></section>
+  <section id="equipo" class="panel" hidden></section>
+</main>
+
+<footer class="wrap pie">
+  <p>Puntos y puestos son estimaciones: para los clubes que aún no han nadado se usan sus marcas de inscripción. No se usan
+  resultados de otras temporadas: los clubes de federaciones sin ningún dato de esta temporada no entran en la tabla hasta que se publiquen.
+  Castalia va con la alineación del club (con los cambios que se presentan en la competición), no con la lista de inscritos. Solo puntúan 2 nadadores por club en cada prueba y 1 relevo.
+  Puntuación 2ª: 67-64-62 y desde el 4º, 65 menos el puesto (relevos 134-128-124 y 130 menos 2 × el puesto).</p>
+  <p id="fuentes"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

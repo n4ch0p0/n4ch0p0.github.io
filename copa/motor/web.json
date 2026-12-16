@@ -1,0 +1,66 @@
+{
+    "_info": "Configuración de la web. series/horario/inscritos: PDFs de la FNCV de la fase de Castellón. live_detect: palabras para reconocer en live.swimrankings.net la fase de cada federación (la Copa 2ª División de diciembre de 2026).",
+    "series_url": "https://www.fncv.es/archivos//natacion/competiciones/series/cas/1957_seriescopa2D.pdf",
+    "horario_url": "https://www.fncv.es/archivos//natacion/competiciones/timing/cas/1957_1957_horariocopa2.pdf",
+    "inscritos_url": "https://www.fncv.es/archivos//natacion/competiciones/inscripciones/cas/1957_inscripcopa5.pdf",
+    "live_detect": {
+        "CV": "castell|c\\.v\\.|valencian|fncv",
+        "GAL": "santiago|compostela|galicia|galega|fegan",
+        "MAD": "legan[eé]s|madrid",
+        "CYL": "valladolid|parquesol|castilla y le",
+        "ARA": "zaragoza|arag[oó]n|huesca|teruel",
+        "AND": "andaluc|sevilla|m[aá]laga|granada|c[oó]rdoba|almer[ií]a|huelva|c[aá]diz|ja[eé]n|rinconada|churriana|axarqu|v[eé]lez"
+    },
+    "calendario": {
+        "CAT": {
+            "fechas": "28-29/11",
+            "lugar": "Sant Feliu",
+            "nota": ""
+        },
+        "MUR": {
+            "fechas": "28-29/11",
+            "lugar": "Cartagena",
+            "nota": "Murcia y Castilla-La Mancha"
+        },
+        "CYL": {
+            "fechas": "12-13/12",
+            "lugar": "Valladolid",
+            "nota": ""
+        },
+        "GAL": {
+            "fechas": "18-20/12",
+            "lugar": "Santiago",
+            "nota": "A la vez que nosotros"
+        },
+        "MAD": {
+            "fechas": "18-20/12",
+            "lugar": "Leganés",
+            "nota": "A la vez que nosotros"
+        },
+        "CV": {
+            "fechas": "19-20/12",
+            "lugar": "Castellón",
+            "nota": "Nuestra fase"
+        },
+        "AND": {
+            "fechas": "31/10-1/11",
+            "lugar": "Dos Hermanas",
+            "nota": "Copa Andalucía de Clubes, 1ª y 2ª División andaluzas"
+        },
+        "ARA": {
+            "fechas": "18-20/12",
+            "lugar": "Zaragoza",
+            "nota": "Copa Aragón de Clubes, a la vez que nosotros"
+        },
+        "CAN": {
+            "fechas": "21-22/11",
+            "lugar": "Las Palmas de G.C. y S.C. de Tenerife",
+            "nota": "Fase Previa de la Copa Canaria, en dos sedes"
+        },
+        "PVN": {
+            "fechas": "28-29/11",
+            "lugar": "Tolosa",
+            "nota": "Copa de Euskal Herria (Izarraitz no participó)"
+        }
+    }
+}
