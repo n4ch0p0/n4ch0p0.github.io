@@ -185,6 +185,26 @@
    "label": "Canarias: resultados de la Copa Canaria de Clubes, Fase Previa (Las Palmas de G.C. y Santa Cruz de Tenerife, 21-22/11/2026), de swimrankings.net, pasados a mano desde capturas a data/CAN_res/*.csv (solo los clubes de 2ª)"
   },
   {
+   "id": "AND_res",
+   "fed": "AND",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": true,
+   "live": false,
+   "url": "https://fanatacion.es/resultados/andalucia/26_27/COPA_1DIV/",
+   "label": "Andalucía: resultados de la Copa Andalucía de Clubes 26-27, 1ª División andaluza (Dos Hermanas, 31/10-1/11/2026): CN Churriana y C. Náutico Sevilla"
+  },
+  {
+   "id": "AND_res2",
+   "fed": "AND",
+   "kind": "result",
+   "type": "splash_index",
+   "enabled": true,
+   "live": false,
+   "url": "https://fanatacion.es/resultados/andalucia/26_27/COPA_2DIV/",
+   "label": "Andalucía: resultados de la Copa Andalucía de Clubes 26-27, 2ª División andaluza (Dos Hermanas, 31/10-1/11/2026): CN Axarquía"
+  },
+  {
    "id": "P2526_2D",
    "fed": "*",
    "kind": "proxy",

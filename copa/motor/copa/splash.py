@@ -161,6 +161,8 @@ def parse_event_header(line):
 IND_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>.+?)\s*(?P<time>' + TIME_RX + r'|NT)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 IND_NOTIME_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>\S.*?)\s*$')
 REL_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<text>[^,]+?)\s+(?P<time>' + TIME_RX + r'|NT)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
+# fila de nadador sin puesto delante (pdftotext dejó el puesto en la línea anterior, o empate sin puesto)
+NOPLACE_RX = re.compile(r'^\s+[^\d\s,][^\d,]*,[^\d]*?\s+\d{2}\s+[^\d\s].*?\s' + TIME_RX)
 IND2_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+?)\s+(?P<yy>\d{2})\s+(?P<club>\S.*?)\s+(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 
 
@@ -213,6 +215,15 @@ def parse_lines(text, source, kind):
                                     club_raw=txt.strip(), time=None if m.group('time') == 'NT' else pond(m, tsec(m.group('time'))),
                                     course=m.group('course') or 'S'))
         else:
+            mp = re.match(r'^\s*(\d+)\.\s*$', line)
+            if mp and i + 1 < len(lines) and NOPLACE_RX.match(lines[i + 1]):
+                i += 1
+                line = f'{mp.group(1)}. ' + lines[i].strip()
+            elif (kind == 'result' and NOPLACE_RX.match(line) and out and not out[-1]['relay']
+                  and (out[-1]['g'], out[-1]['dist'], out[-1]['stroke']) == (g, dist, stroke)
+                  and not re.match(r'\s*(DSQ|DNS|DNF|BAJA|EXH|NT)\b', line)):
+                # empate: Splash no repite el puesto
+                line = f"{out[-1]['place']}. " + line.strip()
             m = IND_RX.match(line)
             if m and 'Splash' not in line:
                 out.append(dict(src=source, kind=kind, g=g, dist=dist, stroke=stroke, relay=False,
