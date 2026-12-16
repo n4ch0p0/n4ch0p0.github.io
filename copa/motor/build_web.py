@@ -176,6 +176,34 @@ def live_pool(base):
 
 
 # ------------------------------------------------------------------ datos de la web
+ALI = CAST.get('alineacion', {})
+
+
+def ev_tuple(ek):
+    m = re.match(r'(4x)?(\d+)([A-Z]+)$', ek)
+    return ((m.group(1) or '') + m.group(2), m.group(3))
+
+
+def apply_lineup(pool):
+    """Cambia en el pool de Castalia a los que causan baja por los que entran (con su mejor marca), salvo que ya haya resultado."""
+    out = list(pool)
+    for cb in ALI.get('cambios', []):
+        ev = ev_tuple(cb['ev'])
+        baja, alta = CAST['nadadores'][cb['baja']], CAST['nadadores'][cb['alta']]
+        mine = [r for r in out if r['club'] == FOCUS and tuple(r['ev']) == ev and not r['relay']]
+        if any(r['kind'] == 'result' for r in mine):
+            continue
+        out = [r for r in out if not (r in mine and norm(r['swimmer'].split(',')[0]) == norm(baja['apellidos']))]
+        if any(norm(r['swimmer'].split(',')[0]) == norm(alta['apellidos']) for r in mine):
+            continue
+        b = alta['best'].get(cb['ev'])
+        if b:
+            out.append(dict(fed='CV', club=FOCUS, ev=ev, relay=False, time=b['t'], kind='estimate', src='alineacion',
+                            label='Alineación Castalia: mejor marca del que entra', swimmer=f"{alta['apellidos']}, {alta['nombre'].split()[0]}",
+                            yy=alta['yy']))
+    return out
+
+
 def mejor(best, insc25):
     """La marca de inscripción también es oficial: si es mejor que la que teníamos, manda ella."""
     if insc25 and (not best or insc25 < best['t'] - 0.004):
@@ -192,6 +220,7 @@ def main(mode):
     else:
         pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
         clubs, status, found = base['clubs'], base['status'], {}
+    pool = apply_lineup(pool)
     ranking, pts, detail = C.score(pool, clubs)
     real = {c: sum(e['pts'] for e in detail[c] if e['kind'] == 'result') for c in clubs}
     kinds = {c: collections.Counter(e['kind'] for e in detail[c]) for c in clubs}
@@ -228,20 +257,34 @@ def main(mode):
                 nick = key2nick.get((norm(c['nombre'].split(',')[0]), c['yy']))
                 if not nick:
                     continue
+                sust = next((cb for cb in ALI.get('cambios', []) if cb['prueba'] == p['prueba'] and cb['baja'] == nick), None)
+                if sust:
+                    nick = sust['alta']
                 info = CAST['nadadores'][nick]
                 yy = int(c['yy'])
+                if sust:
+                    yy = int(info['yy'])
                 year = 1900 + yy if yy > 30 else 2000 + yy
                 cat = 'ABS' if year <= 2006 else ('SUB20' if year <= 2008 else f'J{year}')
-                s = nad.setdefault(nick, dict(id=nick.lower().replace('ñ', 'n'), nombre=info['nombre'], acta=c['nombre'],
+                s = nad.setdefault(nick, dict(id=nick.lower().replace('ñ', 'n'), nombre=info['nombre'], acta=None,
                                               categoria=cat, pruebas=[]))
+                if not sust:
+                    s['acta'] = s['acta'] or c['nombre']
                 ek = evk(p['ev'])
-                mine = [e for e in det.get((ek, False), []) if norm(e['swimmer'].split(',')[0]) == norm(c['nombre'].split(',')[0])]
+                ape = info['apellidos'] if sust else c['nombre'].split(',')[0]
+                mine = [e for e in det.get((ek, False), []) if norm(e['swimmer'].split(',')[0]) == norm(ape)]
                 res = [e for e in mine if e['kind'] == 'result']
                 ent = [e for e in mine if e['kind'] == 'entry']
-                insc25 = round(ent[0]['time'], 2) if ent else (round(c['t'] - C.CONV.get(p['ev'], 0), 2) if c['t'] and c['piscina'] == '50m' else c['t'])
+                if sust:
+                    insc, pisc, insc25 = None, None, None
+                else:
+                    insc, pisc = c['t'], c['piscina']
+                    insc25 = round(ent[0]['time'], 2) if ent else (round(c['t'] - C.CONV.get(p['ev'], 0), 2) if c['t'] and c['piscina'] == '50m' else c['t'])
                 s['pruebas'].append(dict(
-                    prueba=p['prueba'], ev=ek, serie=h['n'], series=h['de'], calle=c['calle'], insc=c['t'], insc_piscina=c['piscina'], insc25=insc25,
+                    prueba=p['prueba'], ev=ek, serie=h['n'], series=h['de'], calle=c['calle'], insc=insc, insc_piscina=pisc, insc25=insc25,
                     mejor=mejor(info['best'].get(ek), insc25), minima=CAST['minimas'].get(cat, {}).get(ek),
+                    sustituye=dict(nombre=CAST['nadadores'][sust['baja']]['nombre'], insc=c['t'], insc_piscina=c['piscina'],
+                                   sesion=sust['sesion']) if sust else None,
                     resultado=dict(t=res[0]['time'], puesto=res[0]['place'], pts=res[0]['pts']) if res else None))
     relevos = []
     for p in progs:
@@ -251,14 +294,15 @@ def main(mode):
             for c in h['calles']:
                 if 'Cst-Cst' in c['club']:
                     res = [e for e in det.get((evk(p['ev']), True), []) if e['kind'] == 'result']
-                    relevos.append(dict(prueba=p['prueba'], ev=evk(p['ev']), serie=h['n'], series=h['de'], calle=c['calle'],
+                    comp = [dict(nombre=CAST['nadadores'][n]['nombre'], estilo=e) for n, e in ALI.get('relevos', {}).get(evk(p['ev']), [])]
+                    relevos.append(dict(prueba=p['prueba'], ev=evk(p['ev']), serie=h['n'], series=h['de'], calle=c['calle'], componentes=comp,
                                         insc=round(c['t'], 2) if c['t'] else None, minima=CAST['minimas_relevos']['ABS'].get(evk(p['ev'])),
                                         resultado=dict(t=res[0]['time'], puesto=res[0]['place'], pts=res[0]['pts']) if res else None))
 
     def nice(sw):
         n = key2nick.get((norm(sw.split(',')[0]), next((v['yy'] for v in CAST['nadadores'].values()
                                                          if norm(v['apellidos']) == norm(sw.split(',')[0])), None)))
-        return CAST['nadadores'][n]['nombre'] if n else sw
+        return CAST['nadadores'][n]['nombre'] if n else sw.split(',')[0].title()
     castalia = [dict(ev=evk(e['ev']), nombre=C.evname(e['ev']), relevo=e['relay'], nadador=None if e['relay'] else nice(e['swimmer']),
                      t=round(e['time'], 2), puesto=e['place'], pts=e['pts'], tipo=e['kind']) for ev in C.ORDER
                 for e in sorted(detail[FOCUS], key=lambda x: x['time']) if e['ev'] == ev]

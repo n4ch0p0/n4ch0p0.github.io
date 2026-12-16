@@ -959,5 +959,116 @@
   "J2011": "Júnior 16 años (2011)"
  },
  "minimas_fuente": "Normativa RFEN 27-402: XXVII Cto. España Absoluto Open P50 y XLIII Cto. España Junior P50 (5-9/3/2027, Sabadell). Tabla \"B\" piscina 25 m, electrónico; marcas acreditadas del 05/01/2026 al 14/02/2027.",
- "minimas_url": "https://intranet.rfen.es/upload/sectionFiles/1795172021_9019.pdf"
+ "minimas_url": "https://intranet.rfen.es/upload/sectionFiles/1795172021_9019.pdf",
+ "alineacion": {
+  "_info": "Alineación que va a nadar Castalia (la del club, no la de la lista de inscritos). 'cambios': sustituciones a presentar en la competición (el que entra ocupa la serie y calle del que causa baja). 'relevos': composición y orden de cada relevo.",
+  "cambios": [
+   {
+    "prueba": 27,
+    "ev": "100IM",
+    "sesion": 2,
+    "baja": "HECTOR",
+    "alta": "GIS"
+   },
+   {
+    "prueba": 29,
+    "ev": "200BK",
+    "sesion": 2,
+    "baja": "GIS",
+    "alta": "HECTOR"
+   }
+  ],
+  "relevos": {
+   "4x100FR": [
+    [
+     "OLIVER",
+     "Libre"
+    ],
+    [
+     "ANTOÑON",
+     "Libre"
+    ],
+    [
+     "GIS",
+     "Libre"
+    ],
+    [
+     "PAU",
+     "Libre"
+    ]
+   ],
+   "4x50FR": [
+    [
+     "ANTOÑON",
+     "Libre"
+    ],
+    [
+     "GIS",
+     "Libre"
+    ],
+    [
+     "OLIVER",
+     "Libre"
+    ],
+    [
+     "PAU",
+     "Libre"
+    ]
+   ],
+   "4x200FR": [
+    [
+     "PAU",
+     "Libre"
+    ],
+    [
+     "HECTOR",
+     "Libre"
+    ],
+    [
+     "GIS",
+     "Libre"
+    ],
+    [
+     "OLIVER",
+     "Libre"
+    ]
+   ],
+   "4x50IM": [
+    [
+     "GIS",
+     "Espalda"
+    ],
+    [
+     "MARIO",
+     "Braza"
+    ],
+    [
+     "ANTOÑON",
+     "Mariposa"
+    ],
+    [
+     "PAU",
+     "Libre"
+    ]
+   ],
+   "4x100IM": [
+    [
+     "GIS",
+     "Espalda"
+    ],
+    [
+     "MARIO",
+     "Braza"
+    ],
+    [
+     "HECTOR",
+     "Mariposa"
+    ],
+    [
+     "ANTOÑON",
+     "Libre"
+    ]
+   ]
+  }
+ }
 }

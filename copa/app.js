@@ -3,7 +3,8 @@
 const RAW = 'https://raw.githubusercontent.com/n4ch0p0/n4ch0p0.github.io/main/copa/datos.json';
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const FEDN = { AND: 'AND', ARA: 'ARA', CAN: 'CAN', CYL: 'CYL', CAT: 'CAT', CV: 'CV', GAL: 'GAL', MAD: 'MAD', MUR: 'MUR', PVN: 'PVN' };
-const KIND = { R: 'resultado', I: 'inscripción', T: 'temporada pasada', E: 'estimación' };
+const KIND = { R: 'resultado', I: 'inscripción', T: 'otra temporada', E: 'mejor marca (cambio de alineación)' };
+const LIMITE = { 1: 'Sáb 19/12 antes de las 15:30', 2: 'Dom 20/12 antes de las 8:30', 3: 'Dom 20/12 antes de las 15:00' };
 let D = null;
 let tab = 'nadadores';
 let showAll = false;
@@ -133,13 +134,19 @@ function evCard(x, rel) {
       <p class="ev-name">${esc(name)}</p>
       <div class="when">${dia(p.fecha)} · ${esc(p.hora || '')} · sesión ${p.sesion || ''} · prueba ${x.prueba}</div></div>
       <div class="lane"><b>Calle ${x.calle}</b><span>Serie ${x.serie} de ${x.series}</span></div></div>`;
+  if (x.sustituye && !x.resultado) {
+    const si = x.sustituye;
+    h += `<div class="banner warn"><b>Cambio:</b> entras por ${esc(si.nombre)} y nadas en su serie y calle. El club lo presenta
+      ${esc(LIMITE[si.sesion] || 'antes de la sesión')}.</div>`;
+  }
   if (x.resultado) {
     h += `<div class="banner ok">Resultado: ${fmt(x.resultado.t)} · ${x.resultado.puesto}º de España · ${ptsTxt(x.resultado.pts)} puntos</div>`;
   }
   // marcas
-  const insTxt = x.insc == null ? 'Sin marca' : fmt(x.insc) + (x.insc_piscina === '50m' ? ' <span class="muted small">(50 m)</span>' : '');
+  const insTxt = x.sustituye ? '—' : x.insc == null ? 'Sin marca' : fmt(x.insc) + (x.insc_piscina === '50m' ? ' <span class="muted small">(50 m)</span>' : '');
   h += `<div class="grid"><div class="stat"><div class="k">Inscripción</div><div class="v">${insTxt}</div>
-    ${x.insc_piscina === '50m' && insc25 ? `<div class="d muted">≈ ${fmt(insc25)} en 25 m</div>` : ''}</div>`;
+    ${x.insc_piscina === '50m' && insc25 ? `<div class="d muted">≈ ${fmt(insc25)} en 25 m</div>` : ''}
+    ${x.sustituye ? `<div class="d muted">calle de ${esc(x.sustituye.nombre)} (${x.sustituye.insc == null ? 'NT' : fmt(x.sustituye.insc)})</div>` : ''}</div>`;
   if (!rel) {
     h += `<div class="stat"><div class="k">Mejor marca (25 m)</div><div class="v">${best ? fmt(best.t) : '—'}</div>
       <div class="d muted" title="${esc(best ? best.fuente : '')}">${best ? (best.tipo === 'estimada' ? 'estimada' : esc(best.fuente).slice(0, 48)) : 'sin datos'}</div></div>`;
@@ -153,6 +160,10 @@ function evCard(x, rel) {
     h += `<div class="stat"><div class="k">Mínima España</div><div class="v">—</div><div class="d muted">no hay en esta prueba</div></div>`;
   }
   h += '</div>';
+  if (rel && x.componentes && x.componentes.length) {
+    h += `<div class="small" style="margin-top:8px"><b>Orden:</b> ${x.componentes.map((c, i) =>
+      `${i + 1}. ${esc(c.nombre)}${/IM$/.test(x.ev) ? ` <span class="muted">(${esc(c.estilo.toLowerCase())})</span>` : ''}`).join(' · ')}</div>`;
+  }
   // nacional
   const preds = [];
   if (best) { const r = placeFor(field, best.t, rel); preds.push(`Con tu mejor marca: <b>${r.place}º</b> · <b>${ptsTxt(r.pts)} pts</b>`); }
@@ -169,11 +180,11 @@ function evCard(x, rel) {
     <table><thead><tr><th>Para ser</th><th class="r">Tiempo</th><th class="r">Puntos</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="whatif"><label class="small muted">¿Y si hago…?</label><input inputmode="decimal" placeholder="1:55.30" data-ev="${esc(x.ev)}"
       data-rel="${rel ? 1 : 0}"><output class="small"></output></div>
-    <details><summary>Ya nadado en España (${done.length}) · inscritos que faltan (${byKind.I}) · temporada pasada (${byKind.T})</summary>
+    <details><summary>Ya nadado en España (${done.length}) · inscritos que faltan (${byKind.I})</summary>
     ${done.length ? `<table><thead><tr><th>#</th><th class="r">Tiempo</th><th>Club</th></tr></thead><tbody>${done.slice(0, 15).map((f, i) =>
       `<tr><td>${field.indexOf(f) + 1}</td><td class="r t">${fmt(f[0])}</td><td>${esc(f[1])} <span class="fed">${FEDN[f[2]] || f[2]}</span></td></tr>`).join('')}</tbody></table>`
       : '<p class="muted small">Todavía no hay resultados de esta prueba en ninguna federación.</p>'}
-    <p class="muted small">El "#" es el puesto en la tabla nacional completa (resultados, inscritos y temporada pasada mezclados).
+    <p class="muted small">El "#" es el puesto en la tabla nacional completa (resultados e inscritos mezclados; sin datos de otras temporadas).
     Solo cuentan los 2 mejores de cada club.</p></details></div>`;
   if (heat) {
     h += `<details><summary>${rel ? 'Relevos en tu serie' : 'Tu serie'} (serie ${heat.n} de ${heat.de})</summary><table><tbody>${heat.calles.map(c =>
@@ -188,7 +199,7 @@ function fedState(f) {
   if (f.con_resultados >= 23) return ['done', `Nadada · ${f.con_resultados}/23 con resultados`];
   if (f.con_resultados > 0) return ['live', `En directo · ${f.con_resultados}/23 pruebas`];
   if ((f.base || '').startsWith('entry')) return ['wait', 'Por nadar · marcas de inscripción'];
-  return ['old', 'Sin datos · temporada pasada'];
+  return ['old', 'Sin datos de esta temporada · no cuenta'];
 }
 function renderDirecto() {
   const el = $('#directo');
@@ -205,22 +216,30 @@ function renderDirecto() {
     <div class="muted">${gap}</div>
     <div class="muted small">${above ? `Por delante: ${esc(above.club)} (+${ptsTxt(above.pts - me.pts)})` : ''}${below ? ` · Por detrás: ${esc(below.club)} (−${ptsTxt(me.pts - below.pts)})` : ''}</div>
     </div></div>
+    ${R.some(r => !Object.keys(r.datos || {}).length) ? `<div class="muted small" style="margin-top:6px">Puesto provisional: faltan los clubes de las federaciones sin datos (abajo).</div>` : ''}
     <div class="muted small" style="margin-top:8px">Puntos ya conseguidos con resultados reales: <b>${ptsTxt(me.reales)}</b> de ${ptsTxt(me.pts)}</div>
     <div class="bar"><i style="width:${me.pts ? Math.min(100, 100 * me.reales / me.pts) : 0}%"></i></div></div>`;
   h += `<div class="card"><h2>Federaciones</h2><div class="feds">${D.federaciones.map(f => {
     const [cls, txt] = fedState(f);
-    return `<div class="fedbox"><b><span class="dot ${cls}"></span>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} ${esc(f.lugar)}</span><br>${txt}
+    return `<div class="fedbox"><b><span class="dot ${cls}"></span>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} ${esc(f.lugar)}</span><br>${txt}${f.nota && cls === 'old' ? `<br><span class="muted small">${esc(f.nota)}</span>` : ''}
       ${f.directo ? `<br><a class="small" href="${esc(f.directo)}" target="_blank" rel="noopener">directo</a>` : ''}</div>`;
   }).join('')}</div></div>`;
-  const list = showAll ? R : R.filter((r, k) => k < 15 || r.club === D.club);
+  const RD = R.filter(r => Object.keys(r.datos || {}).length), SD = R.filter(r => !Object.keys(r.datos || {}).length);
+  const fedName = Object.fromEntries(D.federaciones.map(f => [f.fed, f.nombre]));
+  const sdFeds = [...new Set(SD.map(r => fedName[r.fed] || r.fed))];
+  const list = showAll ? RD : RD.filter((r, k) => k < 15 || r.club === D.club);
   h += `<div class="card"><h2>Clasificación nacional</h2><p class="muted small">Suben a 1ª División los 6 primeros. La barra verde es la parte de
-    los puntos que ya es real (resultados); el resto sale de inscripciones o de la temporada pasada.</p>
+    los puntos que ya es real (resultados); el resto sale de las marcas de inscripción. No se usan resultados de otras temporadas.</p>
+    ${SD.length ? `<div class="banner warn small">Faltan <b>${SD.length} clubes</b> sin ningún dato de esta temporada (${esc(sdFeds.join(', '))}):
+      no están en la tabla, así que el puesto es provisional y puede empeorar cuando salgan sus resultados.</div>` : ''}
     <table><thead><tr><th>#</th><th>Club</th><th class="r">Puntos</th></tr></thead><tbody>${list.map(r => {
       const k = R.indexOf(r) + 1;
       return `<tr class="${r.club === D.club ? 'me' : ''} ${k === 6 ? 'cut' : ''}"><td>${k}</td><td>${esc(r.club)} <span class="fed">${FEDN[r.fed] || r.fed}</span>
       <div class="bar"><i style="width:${r.pts ? Math.min(100, 100 * r.reales / r.pts) : 0}%"></i></div></td><td class="r t">${ptsTxt(r.pts)}</td></tr>`;
     }).join('')}</tbody></table>
-    <p><button class="btn" id="all">${showAll ? 'Ver solo los 15 primeros' : `Ver los ${R.length} clubes`}</button></p></div>`;
+    <p><button class="btn" id="all">${showAll ? 'Ver solo los 15 primeros' : `Ver los ${RD.length} clubes con datos`}</button></p>
+    ${SD.length ? `<details><summary class="small">Clubes sin datos (${SD.length})</summary><p class="small muted">${SD.map(r =>
+      `${esc(r.club)} <span class="fed">${FEDN[r.fed] || r.fed}</span>`).join(' · ')}</p></details>` : ''}</div>`;
   const byEv = {};
   D.castalia.forEach(e => { (byEv[e.ev] = byEv[e.ev] || []).push(e); });
   h += `<div class="card"><h2>Castalia prueba a prueba</h2><table><thead><tr><th>Prueba</th><th>Quién</th><th class="r">Tiempo</th>
@@ -228,9 +247,9 @@ function renderDirecto() {
       const L = byEv[ev] || [];
       if (!L.length) return `<tr><td>${esc(D.eventos[ev])}</td><td class="muted" colspan="4">sin marca</td></tr>`;
       return L.map((e, j) => `<tr><td>${j ? '' : esc(D.eventos[ev])}</td><td>${e.relevo ? 'Relevo' : esc(niceName(e.nadador))}</td>
-        <td class="r t">${fmt(e.t)}</td><td class="r">${e.puesto}º</td><td class="r"><span class="k-${e.tipo === 'result' ? 'R' : 'I'}"
-        title="${e.tipo === 'result' ? 'resultado real' : 'marca de inscripción'}">${ptsTxt(e.pts)}</span></td></tr>`).join('');
-    }).join('')}</tbody></table><p class="muted small"><span class="k-R">Verde</span>: resultado real ya nadado. Gris: marca de inscripción.</p></div>`;
+        <td class="r t">${fmt(e.t)}</td><td class="r">${e.puesto}º</td><td class="r"><span class="k-${e.tipo === 'result' ? 'R' : e.tipo === 'estimate' ? 'E' : 'I'}"
+        title="${e.tipo === 'result' ? 'resultado real' : e.tipo === 'estimate' ? 'mejor marca (cambio de alineación)' : 'marca de inscripción'}">${ptsTxt(e.pts)}</span></td></tr>`).join('');
+    }).join('')}</tbody></table><p class="muted small"><span class="k-R">Verde</span>: resultado real ya nadado. Gris: marca de inscripción. <span class="k-E">Naranja</span>: cambio de alineación (mejor marca del que entra).</p></div>`;
   el.innerHTML = h;
   $('#all', el).onclick = () => { showAll = !showAll; renderDirecto(); };
 }
@@ -247,8 +266,10 @@ function renderEquipo() {
     if (!ind.length && !rel.length) continue;
     if (p.sesion !== last) { h += `<div class="sess">Sesión ${p.sesion} · ${dia(p.fecha)}</div>`; last = p.sesion; }
     h += `<table><tbody><tr><td style="width:50px" class="t muted">${esc(p.hora || '')}</td><td><b>${esc(p.nombre)}</b><div class="small">${
-      ind.map(([s, x]) => `<a href="#n=${esc(s.id)}" data-n="${esc(s.id)}">${esc(s.nombre)}</a> <span class="muted">S${x.serie} C${x.calle}</span>`).join(' · ')
-      || rel.map(r => `Relevo <span class="muted">C${r.calle} · insc. ${fmt(r.insc)}</span>`).join('')}</div></td></tr></tbody></table>`;
+      ind.map(([s, x]) => `<a href="#n=${esc(s.id)}" data-n="${esc(s.id)}">${esc(s.nombre)}</a> <span class="muted">S${x.serie} C${x.calle}</span>${
+        x.sustituye ? ` <span class="k-E">(cambio, entra por ${esc(x.sustituye.nombre)})</span>` : ''}`).join(' · ')
+      || rel.map(r => `Relevo <span class="muted">C${r.calle} · insc. ${fmt(r.insc)}</span>${(r.componentes || []).length
+        ? `<div class="muted">${r.componentes.map(c => esc(c.nombre)).join(' · ')}</div>` : ''}`).join('')}</div></td></tr></tbody></table>`;
   }
   el.innerHTML = h + '</div>';
   el.querySelectorAll('a[data-n]').forEach(a => a.onclick = ev => {
