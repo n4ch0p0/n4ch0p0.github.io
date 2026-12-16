@@ -103,11 +103,11 @@
    "id": "CYL_res",
    "fed": "CYL",
    "kind": "result",
-   "type": "splash_index",
-   "enabled": false,
-   "live": true,
+   "type": "local",
+   "enabled": true,
+   "live": false,
    "url": "https://fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/",
-   "label": "Castilla y León: resultados (12-13/12, Parquesol, Valladolid). Publicados en fenacyl.com, que da 403 a descargas automáticas: hay que bajarlos a mano desde el navegador"
+   "label": "Castilla y León: resultados (12-13/12/2026, Parquesol, Valladolid). Publicados en fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/ (bloquea descargas automáticas): los 46 ResultList_N.pdf se bajaron a mano y su texto va en data/CYL_res/"
   },
   {
    "id": "P2526_2D",

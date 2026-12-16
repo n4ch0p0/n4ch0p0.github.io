@@ -201,6 +201,10 @@ function fedState(f) {
   if ((f.base || '').startsWith('entry')) return ['wait', 'Por nadar · marcas de inscripción'];
   return ['old', 'Sin datos de esta temporada · no cuenta'];
 }
+function sinDatos(r) {
+  const f = D.federaciones.find(x => x.fed === r.fed);
+  return !Object.keys(r.datos || {}).length && !!f && !f.con_resultados && !(f.base || '').startsWith('entry');
+}
 function renderDirecto() {
   const el = $('#directo');
   const R = D.ranking;
@@ -216,7 +220,7 @@ function renderDirecto() {
     <div class="muted">${gap}</div>
     <div class="muted small">${above ? `Por delante: ${esc(above.club)} (+${ptsTxt(above.pts - me.pts)})` : ''}${below ? ` · Por detrás: ${esc(below.club)} (−${ptsTxt(me.pts - below.pts)})` : ''}</div>
     </div></div>
-    ${R.some(r => !Object.keys(r.datos || {}).length) ? `<div class="muted small" style="margin-top:6px">Puesto provisional: faltan los clubes de las federaciones sin datos (abajo).</div>` : ''}
+    ${R.some(sinDatos) ? `<div class="muted small" style="margin-top:6px">Puesto provisional: faltan los clubes de las federaciones sin datos (abajo).</div>` : ''}
     <div class="muted small" style="margin-top:8px">Puntos ya conseguidos con resultados reales: <b>${ptsTxt(me.reales)}</b> de ${ptsTxt(me.pts)}</div>
     <div class="bar"><i style="width:${me.pts ? Math.min(100, 100 * me.reales / me.pts) : 0}%"></i></div></div>`;
   h += `<div class="card"><h2>Federaciones</h2><div class="feds">${D.federaciones.map(f => {
@@ -224,7 +228,7 @@ function renderDirecto() {
     return `<div class="fedbox"><b><span class="dot ${cls}"></span>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} ${esc(f.lugar)}</span><br>${txt}${f.nota && cls === 'old' ? `<br><span class="muted small">${esc(f.nota)}</span>` : ''}
       ${f.directo ? `<br><a class="small" href="${esc(f.directo)}" target="_blank" rel="noopener">directo</a>` : ''}</div>`;
   }).join('')}</div></div>`;
-  const RD = R.filter(r => Object.keys(r.datos || {}).length), SD = R.filter(r => !Object.keys(r.datos || {}).length);
+  const RD = R.filter(r => !sinDatos(r)), SD = R.filter(sinDatos);
   const fedName = Object.fromEntries(D.federaciones.map(f => [f.fed, f.nombre]));
   const sdFeds = [...new Set(SD.map(r => fedName[r.fed] || r.fed))];
   const list = showAll ? RD : RD.filter((r, k) => k < 15 || r.club === D.club);
