@@ -225,7 +225,7 @@ function renderDirecto() {
     <div class="bar"><i style="width:${me.pts ? Math.min(100, 100 * me.reales / me.pts) : 0}%"></i></div></div>`;
   h += `<div class="card"><h2>Federaciones</h2><div class="feds">${D.federaciones.map(f => {
     const [cls, txt] = fedState(f);
-    return `<div class="fedbox"><b><span class="dot ${cls}"></span>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} ${esc(f.lugar)}</span><br>${txt}${f.nota && cls === 'old' ? `<br><span class="muted small">${esc(f.nota)}</span>` : ''}
+    return `<div class="fedbox"><b><span class="dot ${cls}"></span>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} ${esc(f.lugar)}</span><br>${txt}${f.nota ? `<br><span class="muted small">${esc(f.nota)}</span>` : ''}
       ${f.directo ? `<br><a class="small" href="${esc(f.directo)}" target="_blank" rel="noopener">directo</a>` : ''}</div>`;
   }).join('')}</div></div>`;
   const RD = R.filter(r => !sinDatos(r)), SD = R.filter(sinDatos);

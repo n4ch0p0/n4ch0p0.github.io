@@ -239,6 +239,16 @@ def load_source(src):
     if src['type'] == 'rfen2425':
         f = os.path.join(d, 'doc.txt')
         return load_2425(f) if os.path.exists(f) else []
+    if src['type'] == 'csv':
+        # transcripción a mano (p. ej. de capturas de SplashMe): prueba;dist;stroke;relay;place;name;yy;code;club_raw;time
+        import csv
+        out = []
+        for f in sorted(glob.glob(os.path.join(d, '*.csv'))):
+            for r in csv.DictReader(open(f, encoding='utf-8'), delimiter=';'):
+                out.append(dict(src=src['id'], kind=src['kind'], g='M', dist=r['dist'], stroke=r['stroke'], relay=r['relay'] == '1',
+                                place=int(r['place']), name=r['name'], yy=r['yy'] or None, club_raw=r['club_raw'],
+                                time=tsec(r['time']), course='S'))
+        return out
     files = sorted(glob.glob(os.path.join(d, '*.txt')), key=lambda x: [int(n) if n.isdigit() else n for n in re.split(r'(\d+)', x)])
     sw = []
     for f in files:

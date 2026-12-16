@@ -13,17 +13,17 @@
         "CAT": {
             "fechas": "28-29/11",
             "lugar": "Sant Feliu",
-            "nota": "Nadada"
+            "nota": ""
         },
         "MUR": {
             "fechas": "28-29/11",
             "lugar": "Cartagena",
-            "nota": "Nadada (Murcia y Castilla-La Mancha)"
+            "nota": "Murcia y Castilla-La Mancha"
         },
         "CYL": {
             "fechas": "12-13/12",
             "lugar": "Valladolid",
-            "nota": "Nadada"
+            "nota": ""
         },
         "GAL": {
             "fechas": "18-20/12",
@@ -55,7 +55,7 @@
         "PVN": {
             "fechas": "28-29/11",
             "lugar": "Tolosa",
-            "nota": "Nadada (Copa de Euskal Herria). Resultados no publicados en ninguna web accesible"
+            "nota": "Copa de Euskal Herria. Solo los 7 primeros de cada prueba (capturas de SplashMe, provisionales); Izarraitz no aparece"
         }
     }
 }

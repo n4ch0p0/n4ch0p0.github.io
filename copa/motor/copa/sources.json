@@ -1,5 +1,5 @@
 {
- "_info": "Fuentes de datos. kind: result (resultados reales) > entry (lista de inscritos) > estimate (estimación CV con actas FNCV) (las fuentes proxy de temporadas anteriores están desactivadas: una federación sin datos de esta temporada cuenta como \"sin datos\"). type: pdf | pdfseq | splash_index | rfen2425 | fncv_actas. live=true -> se vuelve a descargar en cada 'fetch'. Para añadir una fase en directo de live.swimrankings.net: type splash_index, url https://live.swimrankings.net/<ID>/, kind result, live true.",
+ "_info": "Fuentes de datos. kind: result (resultados reales) > entry (lista de inscritos) > estimate (estimación CV con actas FNCV) (las fuentes proxy de temporadas anteriores están desactivadas: una federación sin datos de esta temporada cuenta como \"sin datos\"). type: csv | local | pdf | pdfseq | splash_index | rfen2425 | fncv_actas. live=true -> se vuelve a descargar en cada 'fetch'. Para añadir una fase en directo de live.swimrankings.net: type splash_index, url https://live.swimrankings.net/<ID>/, kind result, live true.",
  "focus_club": "Castalia Castellón (Cst-Cst)",
  "estimate_window": [
   20251001,
@@ -108,6 +108,16 @@
    "live": false,
    "url": "https://fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/",
    "label": "Castilla y León: resultados (12-13/12/2026, Parquesol, Valladolid). Publicados en fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/ (bloquea descargas automáticas): los 46 ResultList_N.pdf se bajaron a mano y su texto va en data/CYL_res/"
+  },
+  {
+   "id": "PVN_res",
+   "fed": "PVN",
+   "kind": "result",
+   "type": "csv",
+   "enabled": true,
+   "live": false,
+   "url": "",
+   "label": "País Vasco/Navarra: resultados provisionales de la Copa de Euskal Herria (Tolosa, 28-29/11/2026), solo los 7 primeros de cada prueba, copiados de capturas de SplashMe (data/PVN_res/*.csv)"
   },
   {
    "id": "P2526_2D",
