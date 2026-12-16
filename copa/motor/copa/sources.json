@@ -57,8 +57,8 @@
    "type": "local",
    "enabled": true,
    "live": false,
-   "url": "https://fanaragon.com/xiii-cto-aragon-de-clubes/",
-   "label": "Aragón: lista de salida de la XXIII Copa Aragón de Clubes (Zaragoza, 18-20/12/2026), PDF de fanaragon.com descargado a mano (fanaragon.com no deja descargar desde aquí)"
+   "url": "http://fanaragon.com/Splash/C_%20COPAARAGON2627/",
+   "label": "Aragón: lista de salida de la XXIII Copa Aragón de Clubes (Zaragoza, 18-20/12/2026), PDF descargado a mano de fanaragon.com"
   },
   {
    "id": "CV_actas",
@@ -114,10 +114,35 @@
    "fed": "ARA",
    "kind": "result",
    "type": "splash_index",
-   "enabled": false,
+   "enabled": true,
    "live": true,
-   "url": "https://live.swimrankings.net/PENDIENTE/",
-   "label": "Aragón: resultados en directo, si su fase aparece en live.swimrankings.net (fecha sin confirmar)"
+   "url": "http://fanaragon.com/Splash/C_%20COPAARAGON2627/",
+   "label": "Aragón: resultados en directo de la XXIII Copa Aragón de Clubes (Zaragoza, 18-20/12), web de Splash en fanaragon.com (por http: por https la conexión se corta). pruebas: números de las pruebas masculinas",
+   "pruebas": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46
+   ]
   },
   {
    "id": "AND_live",

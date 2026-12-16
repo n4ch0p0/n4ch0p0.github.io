@@ -7,6 +7,9 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   las fases de la Copa que se están nadando (Castellón, Santiago, Leganés, Valladolid; patrones en `web.json`), descarga sus
   resultados y rehace `datos.json`. Si una fase sale en otra web, pon su URL `https://live.swimrankings.net/<ID>/` en
   `copa/sources.json` (`CV_live`, `GAL_live`, `MAD_live`, `CYL_res`) con `"enabled": true`.
+  Vale cualquier web de resultados de Splash (índice con `ResultList_N.pdf`): Aragón (`ARA_live`) se lee de
+  `http://fanaragon.com/Splash/C_%20COPAARAGON2627/` (por https la conexión se corta) y `"pruebas"` limita la descarga
+  a los números de las pruebas masculinas.
 - `build_web.py base`: en local, con todas las fuentes descargadas (`python3 copa/motor/copa/copa.py fetch`), rehace
   `base_pool.json`. Hace falta si cambia una lista de inscritos o se añade una federación.
 - `castalia.json`: mejores marcas de los nadadores de Castalia (actas FNCV y máster RFEN/FNCV, pasadas a 25 m) y mínimas

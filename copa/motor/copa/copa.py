@@ -99,6 +99,8 @@ def fetch_source(src, refresh=False):
             return 0
         page = open(idx, encoding='utf-8', errors='ignore').read()
         files = sorted(set(re.findall(r'href="(ResultList_\d+\.pdf)"', page)), key=lambda x: int(re.findall(r'\d+', x)[0]))
+        if src.get('pruebas'):  # solo las pruebas masculinas (menos descargas en directo)
+            files = [f for f in files if int(re.findall(r'\d+', f)[0]) in src['pruebas']]
         base = src['url'].rsplit('/', 1)[0] + '/'
         for f in files:
             got += bool(get_pdf(base + f, os.path.join(d, f), refresh))
