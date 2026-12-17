@@ -3,7 +3,7 @@
 const RAW = 'https://raw.githubusercontent.com/n4ch0p0/n4ch0p0.github.io/main/copa/datos.json';
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const FEDN = { AND: 'AND', ARA: 'ARA', CAN: 'CAN', CYL: 'CYL', CAT: 'CAT', CV: 'CV', GAL: 'GAL', MAD: 'MAD', MUR: 'MUR', PVN: 'PVN' };
-const KIND = { R: 'resultado', I: 'inscripción', T: 'otra temporada', E: 'mejor marca (cambio de alineación)' };
+const KIND = { R: 'resultado', I: 'inscripción', T: 'otra temporada', E: 'mejor marca (cambio de alineación o inscrito sin marca)' };
 const LIMITE = { 1: 'Sáb 19/12 antes de las 15:30', 2: 'Dom 20/12 antes de las 8:30', 3: 'Dom 20/12 antes de las 15:00' };
 let D = null;
 let tab = 'nadadores';
@@ -252,8 +252,8 @@ function renderDirecto() {
       if (!L.length) return `<tr><td>${esc(D.eventos[ev])}</td><td class="muted" colspan="4">sin marca</td></tr>`;
       return L.map((e, j) => `<tr><td>${j ? '' : esc(D.eventos[ev])}</td><td>${e.relevo ? 'Relevo' : esc(niceName(e.nadador))}</td>
         <td class="r t">${fmt(e.t)}</td><td class="r">${e.puesto}º</td><td class="r"><span class="k-${e.tipo === 'result' ? 'R' : e.tipo === 'estimate' ? 'E' : 'I'}"
-        title="${e.tipo === 'result' ? 'resultado real' : e.tipo === 'estimate' ? 'mejor marca (cambio de alineación)' : 'marca de inscripción'}">${ptsTxt(e.pts)}</span></td></tr>`).join('');
-    }).join('')}</tbody></table><p class="muted small"><span class="k-R">Verde</span>: resultado real ya nadado. Gris: marca de inscripción. <span class="k-E">Naranja</span>: cambio de alineación (mejor marca del que entra).</p></div>`;
+        title="${e.tipo === 'result' ? 'resultado real' : e.tipo === 'estimate' ? 'mejor marca (cambio de alineación o inscrito sin marca)' : 'marca de inscripción'}">${ptsTxt(e.pts)}</span></td></tr>`).join('');
+    }).join('')}</tbody></table><p class="muted small"><span class="k-R">Verde</span>: resultado real ya nadado. Gris: marca de inscripción. <span class="k-E">Naranja</span>: mejor marca del nadador (cambio de alineación, o inscrito sin marca «NT» en el listado de series).</p></div>`;
   el.innerHTML = h;
   $('#all', el).onclick = () => { showAll = !showAll; renderDirecto(); };
 }
