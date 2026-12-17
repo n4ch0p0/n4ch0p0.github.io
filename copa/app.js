@@ -18,12 +18,23 @@ function fmt(t) {
   const c = cs(t), m = Math.floor(c / 6000), s = (c - m * 6000) / 100;
   return m ? `${m}:${s.toFixed(2).padStart(5, '0')}` : s.toFixed(2);
 }
+/* El teclado numérico del móvil no tiene «:», así que se aceptan también 1.55.30, 1,55,30, 1 55 30 y solo cifras
+   como en un cronómetro (15530 = 1:55.30, 2434 = 24.34). Con dos cifras o menos sin separador son segundos. */
 function parseT(x) {
-  x = (x || '').trim().replace(',', '.');
+  x = (x || '').trim();
   if (!x) return null;
-  let m = 0, s;
-  if (x.includes(':')) { const p = x.split(':'); m = +p[0]; s = +p[1]; } else s = +x;
-  return Number.isFinite(m) && Number.isFinite(s) && s >= 0 ? m * 60 + s : null;
+  const p = x.split(/[^0-9]+/).filter(Boolean);
+  if (!p.length || p.length > 3) return null;
+  let m = 0, s = 0, c = 0;
+  if (p.length === 3) { m = +p[0]; s = +p[1]; c = +('0.' + p[2]); }
+  else if (p.length === 2) {
+    if (/[:']/.test(x)) { m = +p[0]; s = +p[1]; }   // 1:55 → 1:55.00
+    else { s = +p[0]; c = +('0.' + p[1]); }        // 55.30 o 55,30
+  } else if (p[0].length >= 3) {                   // solo cifras: las 2 últimas son centésimas
+    const d = p[0]; c = +d.slice(-2) / 100; s = +d.slice(-4, -2); m = +(d.slice(0, -4) || 0);
+  } else s = +p[0];
+  if ((m > 0 && s >= 60) || !Number.isFinite(m + s + c)) return null;
+  return Math.round((m * 60 + s + c) * 100) / 100;
 }
 function ptsPlace(p, rel) {
   if (rel) return p > 32 ? 0 : ({ 1: 134, 2: 128, 3: 124 }[p] ?? 130 - 2 * p);
@@ -119,7 +130,7 @@ function renderNadadores() {
     const t = parseT(inp.value), out = inp.parentElement.querySelector('output');
     if (t == null) { out.textContent = ''; return; }
     const r = placeFor(D.campo[inp.dataset.ev] || [], t, inp.dataset.rel === '1');
-    out.innerHTML = `→ <b>${r.place}º</b> nacional · <b>${ptsTxt(r.pts)} pts</b>`;
+    out.innerHTML = `<span class="t">${fmt(t)}</span> → <b>${r.place}º</b> nacional · <b>${ptsTxt(r.pts)} pts</b>`;
   });
 }
 
@@ -178,8 +189,9 @@ function evCard(x, rel) {
   field.forEach(f => { byKind[f[3]]++; });
   h += `<div class="nac"><h3>Clasificación nacional</h3><div class="pred">${preds.map(p => `<span class="pill">${p}</span>`).join('')}</div>
     <table><thead><tr><th>Para ser</th><th class="r">Tiempo</th><th class="r">Puntos</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="whatif"><label class="small muted">¿Y si hago…?</label><input inputmode="decimal" placeholder="1:55.30" data-ev="${esc(x.ev)}"
-      data-rel="${rel ? 1 : 0}"><output class="small"></output></div>
+    <div class="whatif"><label class="small muted">¿Y si hago…?</label><input inputmode="decimal" placeholder="${esc(fmt(x.mejor?.t ?? x.insc25 ?? x.insc ?? 115.3).replace(':', '.'))}" data-ev="${esc(x.ev)}"
+      data-rel="${rel ? 1 : 0}" autocomplete="off" aria-describedby="wi-${esc(x.ev)}"><output class="small"></output>
+      <span class="small muted" id="wi-${esc(x.ev)}" style="flex-basis:100%">Sin «:» vale 1.55.30, 1,55,30 o 15530.</span></div>
     <details><summary>Ya nadado en España (${done.length}) · inscritos que faltan (${byKind.I})</summary>
     ${done.length ? `<table><thead><tr><th>#</th><th class="r">Tiempo</th><th>Club</th></tr></thead><tbody>${done.slice(0, 15).map((f, i) =>
       `<tr><td>${field.indexOf(f) + 1}</td><td class="r t">${fmt(f[0])}</td><td>${esc(f[1])} <span class="fed">${FEDN[f[2]] || f[2]}</span></td></tr>`).join('')}</tbody></table>`
