@@ -17,6 +17,8 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   `alineacion` tiene la alineación real del club: `cambios` (quién causa baja y quién entra en su serie y calle, por prueba) y
   la composición y orden de cada relevo. `build_web.py` la aplica: en la web y en los puntos, el que entra cuenta con su mejor
   marca hasta que haya resultado. Si cambia la alineación, se edita ahí y se vuelve a ejecutar `build_web.py live`.
+  Los nadadores de Castalia inscritos sin marca (NT) en el listado de series también cuentan con su mejor marca hasta que
+  haya resultado (los de otros clubes con NT no se pueden estimar y cuentan 0).
 - No se usan resultados de otras temporadas (las fuentes `P2526_*` y `P2425_*` de `copa/sources.json` están desactivadas).
   Los clubes de federaciones sin ningún dato de esta temporada salen aparte en la web, sin puntos.
 - `web.json`: URLs de series, horario e inscritos de la FNCV, calendario de federaciones y patrones de detección del directo.

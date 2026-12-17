@@ -204,6 +204,35 @@ def apply_lineup(pool):
     return out
 
 
+def fill_nt(pool, progs):
+    """Nadadores de Castalia inscritos sin marca (NT) en el listado de series: nadan igual, así que se estiman con su
+    mejor marca (si la tienen), salvo que ya haya resultado de Castalia en esa prueba."""
+    key2nick = {(norm(v['apellidos']), v['yy']): k for k, v in CAST['nadadores'].items()}
+    out = list(pool)
+    for p in progs:
+        if p['relay']:
+            continue
+        ev = tuple(p['ev'])
+        for h in p['series']:
+            for c in h['calles']:
+                if 'Cst-Cst' not in c['club'] or c['t'] is not None:
+                    continue
+                nick = key2nick.get((norm(c['nombre'].split(',')[0]), c['yy']))
+                if not nick:
+                    continue
+                info = CAST['nadadores'][nick]
+                mine = [r for r in out if r['club'] == FOCUS and tuple(r['ev']) == ev and not r['relay']]
+                if any(r['kind'] == 'result' for r in mine) or \
+                        any(norm(r['swimmer'].split(',')[0]) == norm(info['apellidos']) for r in mine):
+                    continue
+                b = info['best'].get(evk(ev))
+                if b:
+                    out.append(dict(fed='CV', club=FOCUS, ev=ev, relay=False, time=b['t'], kind='estimate', src='sin_marca',
+                                    label='Castalia: inscrito sin marca (NT), se usa su mejor marca',
+                                    swimmer=f"{info['apellidos']}, {info['nombre'].split()[0]}", yy=info['yy']))
+    return out
+
+
 def mejor(best, insc25):
     """La marca de inscripción también es oficial: si es mejor que la que teníamos, manda ella."""
     if insc25 and (not best or insc25 < best['t'] - 0.004):
@@ -220,7 +249,11 @@ def main(mode):
     else:
         pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
         clubs, status, found = base['clubs'], base['status'], {}
-    pool = apply_lineup(pool)
+    # programa y series (de la FNCV): se leen antes de puntuar por los inscritos de Castalia sin marca
+    ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
+    hor = parse_horario(hor_txt) if hor_txt else {}
+    progs = parse_series(ser_txt) if ser_txt else []
+    pool = apply_lineup(fill_nt(pool, progs))
     ranking, pts, detail = C.score(pool, clubs)
     real = {c: sum(e['pts'] for e in detail[c] if e['kind'] == 'result') for c in clubs}
     kinds = {c: collections.Counter(e['kind'] for e in detail[c]) for c in clubs}
@@ -233,9 +266,6 @@ def main(mode):
         campo[evk(ev)] = sorted([[round(e['time'], 2), e['club'], C.FED_OF[e['club']], KIND[e['kind']]] for e in E])
 
     # programa y series
-    ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
-    hor = parse_horario(hor_txt) if hor_txt else {}
-    progs = parse_series(ser_txt) if ser_txt else []
     programa = []
     for p in progs:
         programa.append(dict(prueba=p['prueba'], ev=evk(p['ev']), nombre=C.evname(p['ev']), relevo=p['relay'],
