@@ -130,8 +130,31 @@ function renderNadadores() {
     const t = parseT(inp.value), out = inp.parentElement.querySelector('output');
     if (t == null) { out.textContent = ''; return; }
     const r = placeFor(D.campo[inp.dataset.ev] || [], t, inp.dataset.rel === '1');
-    out.innerHTML = `<span class="t">${fmt(t)}</span> → <b>${r.place}º</b> nacional · <b>${ptsTxt(r.pts)} pts</b>`;
+    const rc = +inp.dataset.rec || 0, ra = +inp.dataset.recabs || 0;
+    const rec = ra && t < ra ? ' · <b class="ok">¡récord absoluto del club!</b>'
+      : rc && t < rc ? ` · <b class="ok">¡récord del club (${esc(inp.dataset.reccat)})!</b>` : '';
+    out.innerHTML = `<span class="t">${fmt(t)}</span> → <b>${r.place}º</b> nacional · <b>${ptsTxt(r.pts)} pts</b>${rec}`;
   });
+}
+
+/* récord del club (25 m) de la categoría del nadador (y el absoluto si es de una categoría de edad) */
+function recBox(x, ref, rel) {
+  const r = x.record;
+  if (!r) return '';
+  const cat = r.cat === 'Absoluto' ? 'absoluto' : r.cat;
+  const who = rec => `${esc(rec.nombres ? rec.nombres.join(' · ') : rec.nombre)} · ${esc((rec.fecha || '').slice(-4))}`;
+  const man = rec => rec.manual ? ' <span class="muted small">(crono manual)</span>' : '';
+  let st = '';
+  if (r.tuyo) st = '<span class="ok">¡Es tuyo!</span>';
+  else if (ref != null) {
+    const b = x.mejor, conv = !rel && ((b && /50 m/.test(b.fuente || '')) || (x.insc_piscina === '50m' && (!b || b.t === x.insc25)));
+    const d = ref - r.t, q = rel ? 'La marca de inscripción' : conv ? 'Tu mejor marca (pasada de 50 a 25 m)' : 'Tu mejor marca';
+    st = d < 0 ? `<span class="ok">${q} ya lo mejora (${fmt(-d)} s)</span>` : `<span class="muted">${q} está a ${fmt(d)} s</span>`;
+  }
+  const a = x.record_abs;
+  return `<div class="stat rec"><div class="k">Récord del club · ${esc(cat)} (25 m)</div>
+    <div class="v">${fmt(r.t)}${man(r)}</div><div class="d">${who(r)}</div>${st ? `<div class="d">${st}</div>` : ''}
+    ${a ? `<div class="d muted">Absoluto: ${fmt(a.t)}${a.manual ? ' (manual)' : ''} · ${who(a)}${a.tuyo ? ' · ¡es tuyo!' : ''}</div>` : ''}</div>`;
 }
 
 function evCard(x, rel) {
@@ -171,6 +194,7 @@ function evCard(x, rel) {
     h += `<div class="stat"><div class="k">Mínima España</div><div class="v">—</div><div class="d muted">no hay en esta prueba</div></div>`;
   }
   h += '</div>';
+  h += recBox(x, ref, rel);
   if (rel && x.componentes && x.componentes.length) {
     h += `<div class="small" style="margin-top:8px"><b>Orden:</b> ${x.componentes.map((c, i) =>
       `${i + 1}. ${esc(c.nombre)}${/IM$/.test(x.ev) ? ` <span class="muted">(${esc(c.estilo.toLowerCase())})</span>` : ''}`).join(' · ')}</div>`;
@@ -190,7 +214,8 @@ function evCard(x, rel) {
   h += `<div class="nac"><h3>Clasificación nacional</h3><div class="pred">${preds.map(p => `<span class="pill">${p}</span>`).join('')}</div>
     <table><thead><tr><th>Para ser</th><th class="r">Tiempo</th><th class="r">Puntos</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="whatif"><label class="small muted">¿Y si hago…?</label><input inputmode="decimal" placeholder="${esc(fmt(x.mejor?.t ?? x.insc25 ?? x.insc ?? 115.3).replace(':', '.'))}" data-ev="${esc(x.ev)}"
-      data-rel="${rel ? 1 : 0}" autocomplete="off" aria-describedby="wi-${esc(x.ev)}"><output class="small"></output>
+      data-rel="${rel ? 1 : 0}" data-rec="${x.record ? x.record.t : ''}" data-reccat="${x.record ? esc(x.record.cat === 'Absoluto' ? 'absoluto' : x.record.cat) : ''}"
+      data-recabs="${x.record_abs ? x.record_abs.t : ''}" autocomplete="off" aria-describedby="wi-${esc(x.ev)}"><output class="small"></output>
       <span class="small muted" id="wi-${esc(x.ev)}" style="flex-basis:100%">Sin «:» vale 1.55.30, 1,55,30 o 15530.</span></div>
     <details><summary>Ya nadado en España (${done.length}) · inscritos que faltan (${byKind.I})</summary>
     ${done.length ? `<table><thead><tr><th>#</th><th class="r">Tiempo</th><th>Club</th></tr></thead><tbody>${done.slice(0, 15).map((f, i) =>

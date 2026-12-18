@@ -17,6 +17,20 @@ from splash import tsec, norm  # noqa: E402
 WEB = json.load(open(os.path.join(HERE, 'web.json'), encoding='utf-8'))
 CAST = json.load(open(os.path.join(HERE, 'castalia.json'), encoding='utf-8'))
 BASE = os.path.join(HERE, 'base_pool.json')
+_rf = os.path.join(HERE, 'records.json')
+REC = json.load(open(_rf, encoding='utf-8')) if os.path.exists(_rf) else {'individual': {}, 'relevos': {}}
+ANYO = 2026  # año de la Copa: categoría de récords del club = ANYO - año de nacimiento (13-17 años; 18 o más, absoluto)
+
+
+def record(ek, year, nombre):
+    """Récord del club (25 m) de la categoría del nadador y, si no es absoluto, también el absoluto."""
+    edad = ANYO - year
+    cat = f'{edad} años' if edad <= 17 else 'Absoluto'
+    tabla = REC['individual'].get(ek, {})
+    def one(c):
+        r = tabla.get(c)
+        return dict(r, cat=c, tuyo=norm(r['nombre']) == norm(nombre.split(' (')[0])) if r else None
+    return one(cat), (one('Absoluto') if cat != 'Absoluto' else None)
 OUTF = os.path.join(os.path.dirname(HERE), 'datos.json')
 FOCUS = C.CFG['focus_club']
 OPT = types.SimpleNamespace(relevos='oficial', activos_desde=0, manual=True, incluir=[], estricto=False, club=None)
@@ -310,7 +324,9 @@ def main(mode):
                 else:
                     insc, pisc = c['t'], c['piscina']
                     insc25 = round(ent[0]['time'], 2) if ent else (round(c['t'] - C.CONV.get(p['ev'], 0), 2) if c['t'] and c['piscina'] == '50m' else c['t'])
+                rec, rec_abs = record(ek, year, info['nombre'])
                 s['pruebas'].append(dict(
+                    record=rec, record_abs=rec_abs,
                     prueba=p['prueba'], ev=ek, serie=h['n'], series=h['de'], calle=c['calle'], insc=insc, insc_piscina=pisc, insc25=insc25,
                     mejor=mejor(info['best'].get(ek), insc25), minima=CAST['minimas'].get(cat, {}).get(ek),
                     sustituye=dict(nombre=CAST['nadadores'][sust['baja']]['nombre'], insc=c['t'], insc_piscina=c['piscina'],
@@ -325,7 +341,8 @@ def main(mode):
                 if 'Cst-Cst' in c['club']:
                     res = [e for e in det.get((evk(p['ev']), True), []) if e['kind'] == 'result']
                     comp = [dict(nombre=CAST['nadadores'][n]['nombre'], estilo=e) for n, e in ALI.get('relevos', {}).get(evk(p['ev']), [])]
-                    relevos.append(dict(prueba=p['prueba'], ev=evk(p['ev']), serie=h['n'], series=h['de'], calle=c['calle'], componentes=comp,
+                    rr = REC['relevos'].get(evk(p['ev']))
+                    relevos.append(dict(record=dict(rr, cat='Absoluto') if rr else None, prueba=p['prueba'], ev=evk(p['ev']), serie=h['n'], series=h['de'], calle=c['calle'], componentes=comp,
                                         insc=round(c['t'], 2) if c['t'] else None, minima=CAST['minimas_relevos']['ABS'].get(evk(p['ev'])),
                                         resultado=dict(t=res[0]['time'], puesto=res[0]['place'], pts=res[0]['pts']) if res else None))
 
