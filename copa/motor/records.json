@@ -1,0 +1,536 @@
+{
+ "_info": "Récords del CN Castalia Castellón, masculino, piscina de 25 m (hoja de récords del club, diciembre de 2026). Solo las categorías de los nadadores del equipo de la Copa (edad = 2026 - año de nacimiento) y los relevos absolutos.",
+ "categorias": [
+  "15 años",
+  "16 años",
+  "17 años",
+  "Absoluto"
+ ],
+ "individual": {
+  "50FR": {
+   "15 años": {
+    "nombre": "Sergi Sos",
+    "t": 24.71,
+    "manual": false,
+    "fecha": "16/04/2016"
+   },
+   "16 años": {
+    "nombre": "Victor Benages",
+    "t": 23.35,
+    "manual": true,
+    "fecha": "23/12/2004"
+   },
+   "17 años": {
+    "nombre": "Luis Ribera",
+    "t": 23.14,
+    "manual": false,
+    "fecha": "19/11/2022"
+   },
+   "Absoluto": {
+    "nombre": "Victor Antoñón",
+    "t": 22.18,
+    "manual": false,
+    "fecha": "14/11/2026"
+   }
+  },
+  "100FR": {
+   "15 años": {
+    "nombre": "Victor Benages",
+    "t": 53.75,
+    "manual": false,
+    "fecha": "03/05/2003"
+   },
+   "16 años": {
+    "nombre": "Victor Benages",
+    "t": 51.72,
+    "manual": false,
+    "fecha": "11/12/2004"
+   },
+   "17 años": {
+    "nombre": "Luis Ribera",
+    "t": 51.16,
+    "manual": false,
+    "fecha": "10/12/2022"
+   },
+   "Absoluto": {
+    "nombre": "Carlos Ródenas",
+    "t": 49.27,
+    "manual": false,
+    "fecha": "14/04/2019"
+   }
+  },
+  "200FR": {
+   "15 años": {
+    "nombre": "Miguel Campos",
+    "t": 116.8,
+    "manual": false,
+    "fecha": "04/03/2018"
+   },
+   "16 años": {
+    "nombre": "Victor Benages",
+    "t": 114.21,
+    "manual": false,
+    "fecha": "13/03/2004"
+   },
+   "17 años": {
+    "nombre": "Sergio Martínez",
+    "t": 112.39,
+    "manual": false,
+    "fecha": "20/12/2008"
+   },
+   "Absoluto": {
+    "nombre": "Victor Benages",
+    "t": 109.26,
+    "manual": false,
+    "fecha": "19/12/2009"
+   }
+  },
+  "400FR": {
+   "15 años": {
+    "nombre": "Jesus Medrano",
+    "t": 247.25,
+    "manual": false,
+    "fecha": "21/12/2013"
+   },
+   "16 años": {
+    "nombre": "Manuel Valdivieso",
+    "t": 242.94,
+    "manual": false,
+    "fecha": "08/11/2020"
+   },
+   "17 años": {
+    "nombre": "Sergio Martínez",
+    "t": 240.0,
+    "manual": false,
+    "fecha": "15/11/2008"
+   },
+   "Absoluto": {
+    "nombre": "Adrián Ferrer",
+    "t": 233.23,
+    "manual": false,
+    "fecha": "20/12/2009"
+   }
+  },
+  "800FR": {
+   "15 años": {
+    "nombre": "Jesus Medrano",
+    "t": 521.51,
+    "manual": false,
+    "fecha": "21/12/2013"
+   },
+   "16 años": {
+    "nombre": "Manuel Valdivieso",
+    "t": 525.53,
+    "manual": false,
+    "fecha": "02/02/2020"
+   },
+   "17 años": {
+    "nombre": "Sergio Martínez",
+    "t": 514.59,
+    "manual": false,
+    "fecha": "16/11/2008"
+   },
+   "Absoluto": {
+    "nombre": "Moisés Negrón",
+    "t": 485.52,
+    "manual": false,
+    "fecha": "19/12/2002"
+   }
+  },
+  "1500FR": {
+   "15 años": {
+    "nombre": "Jesús Medrano",
+    "t": 991.61,
+    "manual": false,
+    "fecha": "21/12/2013"
+   },
+   "16 años": {
+    "nombre": "Jesús Medrano",
+    "t": 991.76,
+    "manual": true,
+    "fecha": "11/01/2014"
+   },
+   "17 años": {
+    "nombre": "Sergio Martínez",
+    "t": 963.68,
+    "manual": false,
+    "fecha": "16/11/2008"
+   },
+   "Absoluto": {
+    "nombre": "Moisés Negrón",
+    "t": 920.31,
+    "manual": false,
+    "fecha": "19/12/2002"
+   }
+  },
+  "50FLY": {
+   "15 años": {
+    "nombre": "Miguel Campos",
+    "t": 26.9,
+    "manual": false,
+    "fecha": "15/04/2018"
+   },
+   "16 años": {
+    "nombre": "Héctor Valdivieso",
+    "t": 25.76,
+    "manual": false,
+    "fecha": "05/12/2025"
+   },
+   "17 años": {
+    "nombre": "Alejandro Martínez",
+    "t": 25.93,
+    "manual": false,
+    "fecha": "11/12/2010"
+   },
+   "Absoluto": {
+    "nombre": "Alejandro Martínez",
+    "t": 24.28,
+    "manual": false,
+    "fecha": "24/04/2022"
+   }
+  },
+  "100FLY": {
+   "15 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 57.5,
+    "manual": true,
+    "fecha": "08/12/1984"
+   },
+   "16 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 56.48,
+    "manual": true,
+    "fecha": "30/11/1985"
+   },
+   "17 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 55.34,
+    "manual": true,
+    "fecha": "14/12/1986"
+   },
+   "Absoluto": {
+    "nombre": "Victor Benages",
+    "t": 53.32,
+    "manual": false,
+    "fecha": "18/04/2009"
+   }
+  },
+  "200FLY": {
+   "15 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 127.35,
+    "manual": true,
+    "fecha": "12/02/1984"
+   },
+   "16 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 123.19,
+    "manual": true,
+    "fecha": "23/02/1985"
+   },
+   "17 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 120.29,
+    "manual": true,
+    "fecha": "14/12/1986"
+   },
+   "Absoluto": {
+    "nombre": "Victor Benages",
+    "t": 117.86,
+    "manual": false,
+    "fecha": "27/11/2009"
+   }
+  },
+  "50BK": {
+   "15 años": {
+    "nombre": "Miguel Campos",
+    "t": 27.58,
+    "manual": false,
+    "fecha": "15/04/2018"
+   },
+   "16 años": {
+    "nombre": "Héctor Valdivieso",
+    "t": 26.97,
+    "manual": false,
+    "fecha": "05/12/2025"
+   },
+   "17 años": {
+    "nombre": "Francisco Rico",
+    "t": 26.44,
+    "manual": false,
+    "fecha": "20/11/2022"
+   },
+   "Absoluto": {
+    "nombre": "David Ortega",
+    "t": 25.32,
+    "manual": false,
+    "fecha": "08/12/2007"
+   }
+  },
+  "100BK": {
+   "15 años": {
+    "nombre": "Miguel Campos",
+    "t": 59.22,
+    "manual": false,
+    "fecha": "15/04/2018"
+   },
+   "16 años": {
+    "nombre": "David Ortega",
+    "t": 57.42,
+    "manual": false,
+    "fecha": "09/12/1995"
+   },
+   "17 años": {
+    "nombre": "David Ortega",
+    "t": 56.83,
+    "manual": true,
+    "fecha": "07/12/1996"
+   },
+   "Absoluto": {
+    "nombre": "David Ortega",
+    "t": 54.34,
+    "manual": false,
+    "fecha": "25/11/2001"
+   }
+  },
+  "200BK": {
+   "15 años": {
+    "nombre": "David Ortega",
+    "t": 125.13,
+    "manual": false,
+    "fecha": "11/03/1994"
+   },
+   "16 años": {
+    "nombre": "David Ortega",
+    "t": 124.2,
+    "manual": false,
+    "fecha": "09/12/1995"
+   },
+   "17 años": {
+    "nombre": "David Ortega",
+    "t": 121.92,
+    "manual": true,
+    "fecha": "06/12/1996"
+   },
+   "Absoluto": {
+    "nombre": "David Ortega",
+    "t": 118.23,
+    "manual": false,
+    "fecha": "21/04/2001"
+   }
+  },
+  "50BR": {
+   "15 años": {
+    "nombre": "Pau Ordaz",
+    "t": 32.22,
+    "manual": true,
+    "fecha": "17/10/2021"
+   },
+   "16 años": {
+    "nombre": "Héctor Valdivieso",
+    "t": 31.06,
+    "manual": false,
+    "fecha": "26/10/2025"
+   },
+   "17 años": {
+    "nombre": "Fernando Folch",
+    "t": 29.72,
+    "manual": true,
+    "fecha": "21/12/2001"
+   },
+   "Absoluto": {
+    "nombre": "Mario De Andrés",
+    "t": 28.29,
+    "manual": false,
+    "fecha": "10/05/2026"
+   }
+  },
+  "100BR": {
+   "15 años": {
+    "nombre": "Fernando Folch",
+    "t": 68.3,
+    "manual": true,
+    "fecha": "18/12/1999"
+   },
+   "16 años": {
+    "nombre": "Pau Ordaz",
+    "t": 66.15,
+    "manual": false,
+    "fecha": "10/12/2022"
+   },
+   "17 años": {
+    "nombre": "Pau Ordaz",
+    "t": 64.92,
+    "manual": false,
+    "fecha": "20/12/2023"
+   },
+   "Absoluto": {
+    "nombre": "Mario De Andrés",
+    "t": 63.03,
+    "manual": false,
+    "fecha": "09/05/2026"
+   }
+  },
+  "200BR": {
+   "15 años": {
+    "nombre": "Pau Ordaz",
+    "t": 150.7,
+    "manual": false,
+    "fecha": "07/11/2021"
+   },
+   "16 años": {
+    "nombre": "Pau Ordaz",
+    "t": 144.68,
+    "manual": false,
+    "fecha": "11/12/2022"
+   },
+   "17 años": {
+    "nombre": "Pau Ordaz",
+    "t": 141.31,
+    "manual": false,
+    "fecha": "21/12/2023"
+   },
+   "Absoluto": {
+    "nombre": "Francisco Amat",
+    "t": 137.13,
+    "manual": false,
+    "fecha": "2000"
+   }
+  },
+  "100IM": {
+   "15 años": {
+    "nombre": "Tomás Gamir",
+    "t": 61.45,
+    "manual": true,
+    "fecha": "25/10/2026"
+   },
+   "16 años": {
+    "nombre": "Héctor Valdivieso",
+    "t": 61.56,
+    "manual": true,
+    "fecha": "10/05/2025"
+   },
+   "17 años": {
+    "nombre": "Héctor Valdivieso",
+    "t": 57.8,
+    "manual": true,
+    "fecha": "21/11/2026"
+   },
+   "Absoluto": {
+    "nombre": "Marco Aldabe",
+    "t": 57.5,
+    "manual": false,
+    "fecha": "30/03/2025"
+   }
+  },
+  "200IM": {
+   "15 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 131.89,
+    "manual": true,
+    "fecha": "09/12/1984"
+   },
+   "16 años": {
+    "nombre": "Pablo Quejigo",
+    "t": 129.17,
+    "manual": false,
+    "fecha": "27/11/2011"
+   },
+   "17 años": {
+    "nombre": "Héctor Valdivieso",
+    "t": 126.66,
+    "manual": false,
+    "fecha": "10/05/2026"
+   },
+   "Absoluto": {
+    "nombre": "Victor Benages",
+    "t": 124.09,
+    "manual": false,
+    "fecha": "17/04/2009"
+   }
+  },
+  "400IM": {
+   "15 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 282.51,
+    "manual": true,
+    "fecha": "17/02/1984"
+   },
+   "16 años": {
+    "nombre": "Jose Luis Ballester",
+    "t": 276.82,
+    "manual": true,
+    "fecha": "02/02/1985"
+   },
+   "17 años": {
+    "nombre": "Pedro Miguel Reig",
+    "t": 274.91,
+    "manual": true,
+    "fecha": "19/12/1998"
+   },
+   "Absoluto": {
+    "nombre": "Carlos Asarta",
+    "t": 263.61,
+    "manual": false,
+    "fecha": "22/12/2000"
+   }
+  }
+ },
+ "relevos": {
+  "4x50FR": {
+   "nombres": [
+    "Victor Antoñón",
+    "Carlos Gisbert",
+    "Alejandro Martínez",
+    "Luis Ribera"
+   ],
+   "t": 91.73,
+   "manual": false,
+   "fecha": "16/04/2023"
+  },
+  "4x100FR": {
+   "nombres": [
+    "Héctor Valdivieso",
+    "Pau Ordaz",
+    "Carlos Gisbert",
+    "Oliver Tautiva"
+   ],
+   "t": 204.2,
+   "manual": false,
+   "fecha": "09/05/2026"
+  },
+  "4x200FR": {
+   "nombres": [
+    "Sergio Martínez",
+    "Alejandro San Juan",
+    "Javier Chapa",
+    "Víctor Benages"
+   ],
+   "t": 453.8,
+   "manual": false,
+   "fecha": "20/12/2008"
+  },
+  "4x50IM": {
+   "nombres": [
+    "Carlos Gisbert",
+    "Victor Antoñón",
+    "Alejandro Martínez",
+    "Luis Ribera"
+   ],
+   "t": 101.21,
+   "manual": false,
+   "fecha": "15/04/2023"
+  },
+  "4x100IM": {
+   "nombres": [
+    "Carlos Gisbert",
+    "Pau Ordaz",
+    "Alejandro Martínez",
+    "Victor Antoñón"
+   ],
+   "t": 226.35,
+   "manual": false,
+   "fecha": "11/12/2022"
+  }
+ }
+}

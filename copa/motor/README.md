@@ -19,6 +19,10 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   marca hasta que haya resultado. Si cambia la alineación, se edita ahí y se vuelve a ejecutar `build_web.py live`.
   Los nadadores de Castalia inscritos sin marca (NT) en el listado de series también cuentan con su mejor marca hasta que
   haya resultado (los de otros clubes con NT no se pueden estimar y cuentan 0).
+- `records.json`: récords del club en piscina de 25 m (masculino) de las categorías de los nadadores del equipo (15, 16 y 17 años y
+  absoluto; la categoría es 2026 menos el año de nacimiento) y los récords absolutos de relevos. Se genera con
+  `python3 records.py <hoja de récords del club.xlsx> records.json '15 años,16 años,17 años,Absoluto'` (necesita openpyxl);
+  la hoja no se sube al repositorio. La web los enseña en cada prueba y avisa en el «¿Y si hago…?» si el tiempo bate el récord.
 - No se usan resultados de otras temporadas (las fuentes `P2526_*` y `P2425_*` de `copa/sources.json` están desactivadas).
   Los clubes de federaciones sin ningún dato de esta temporada salen aparte en la web, sin puntos.
 - `web.json`: URLs de series, horario e inscritos de la FNCV, calendario de federaciones y patrones de detección del directo.
