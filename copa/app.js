@@ -8,6 +8,7 @@ const LIMITE = { 1: 'Sáb 19/12 antes de las 15:30', 2: 'Dom 20/12 antes de las 
 let D = null;
 let tab = 'nadadores';
 let showAll = false;
+let showAllP = false;
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -117,11 +118,12 @@ function liveRows(cfg) {
   }
   return out;
 }
-/* puntos de todas las pruebas con el campo nacional + Castalia (2 por club, 1 relevo; empates a partes iguales) */
-function rescore(X) {
-  const tot = {}, real = {}, kinds = {}, KN = { R: 'result', I: 'entry', T: 'proxy', E: 'estimate' };
-  X.ranking.forEach(r => { tot[r.club] = 0; real[r.club] = 0; kinds[r.club] = {}; });
-  for (const ev of X.orden) {
+/* puntos de las pruebas evs con el campo nacional + Castalia (2 por club, 1 relevo; empates a partes iguales);
+   con marca, apunta también puesto y puntos en las filas de Castalia */
+function puntua(X, evs, marca) {
+  const tot = {}, real = {}, kinds = {}, n = {}, KN = { R: 'result', I: 'entry', T: 'proxy', E: 'estimate' };
+  X.ranking.forEach(r => { tot[r.club] = 0; real[r.club] = 0; kinds[r.club] = {}; n[r.club] = 0; });
+  for (const ev of evs) {
     const rel = X.relevos_ev.includes(ev);
     const E = (X.campo[ev] || []).map(f => ({ t: f[0], club: f[1], k: f[3] })).concat(X.castalia.filter(e => e.ev === ev)
       .map(e => ({ t: e.t, club: X.club, k: e.tipo === 'result' ? 'R' : e.tipo === 'estimate' ? 'E' : 'I', row: e })));
@@ -136,14 +138,29 @@ function rescore(X) {
         if (e.k === 'R') real[e.club] = (real[e.club] || 0) + pts;
         const kd = (kinds[e.club] = kinds[e.club] || {});
         kd[KN[e.k]] = (kd[KN[e.k]] || 0) + 1;
-        if (e.row) { e.row.puesto = i + 1; e.row.pts = pts; }
+        n[e.club] = (n[e.club] || 0) + 1;
+        if (marca && e.row) { e.row.puesto = i + 1; e.row.pts = pts; }
       }
       i = j;
     }
   }
-  const r1 = v => Math.round((v || 0) * 10) / 10;
-  X.ranking = X.ranking.map(r => ({ ...r, pts: r1(tot[r.club]), reales: r1(real[r.club]), datos: kinds[r.club] || {} }))
-    .sort((a, b) => b.pts - a.pts || (a.club < b.club ? -1 : a.club > b.club ? 1 : 0));
+  return { tot, real, kinds, n };
+}
+const r1 = v => Math.round((v || 0) * 10) / 10;
+const porPuntos = (a, b) => b.pts - a.pts || (a.club < b.club ? -1 : a.club > b.club ? 1 : 0);
+function rescore(X) {
+  const { tot, real, kinds } = puntua(X, X.orden, true);
+  X.ranking = X.ranking.map(r => ({ ...r, pts: r1(tot[r.club]), reales: r1(real[r.club]), datos: kinds[r.club] || {} })).sort(porPuntos);
+}
+/* clasificación contando solo las pruebas que ya se han nadado en nuestra fase (Castellón) */
+function rankingParcial(X) {
+  const hechas = new Set(X.cv_hechas || []);
+  X.castalia.forEach(e => { if (e.tipo === 'result') hechas.add(e.ev); });
+  const evs = X.orden.filter(ev => hechas.has(ev));
+  if (!evs.length) return null;
+  const { tot, real, n } = puntua(X, evs, false);
+  const R = X.ranking.filter(r => n[r.club]).map(r => ({ club: r.club, fed: r.fed, pts: r1(tot[r.club]), reales: r1(real[r.club]) })).sort(porPuntos);
+  return { evs, R };
 }
 /* aplica a una copia de los datos lo leído de natacion.app */
 function withLive(base) {
@@ -152,10 +169,11 @@ function withLive(base) {
   const X = JSON.parse(JSON.stringify(base));
   const g = {};
   liveRows(cfg).forEach(r => { (g[r.ev + '|' + r.club] = g[r.ev + '|' + r.club] || []).push(r); });
-  const evs = new Set(), mine = {};
+  const evs = new Set(), mine = {}, hechas = new Set();
   for (const [k, L] of Object.entries(g)) {
     const [ev, club] = k.split('|');
     // prueba en marcha: el club solo entra cuando han nadado todos sus inscritos (si no, se perdería su estimación)
+    if (L.some(r => r.fin)) hechas.add(ev);
     if (!L.every(r => r.fin) && L.length < (cfg.esperados[k] || 0)) continue;
     evs.add(ev);
     L.sort((a, b) => a.t - b.t);
@@ -180,6 +198,7 @@ function withLive(base) {
   X.federaciones.forEach(f => { if (f.fed === 'CV') { f.con_resultados = Math.max(f.con_resultados || 0, evs.size); f.directo = cfg.web; } });
   X.castalia.forEach(e => { delete e._who; });
   X.vivo_cv = LV.at.toISOString();
+  X.cv_hechas = X.orden.filter(ev => hechas.has(ev));
   return X;
 }
 
@@ -385,6 +404,7 @@ function renderDirecto() {
     ${R.some(sinDatos) ? `<div class="muted small" style="margin-top:6px">Puesto provisional: faltan los clubes de las federaciones sin datos (abajo).</div>` : ''}
     <div class="muted small" style="margin-top:8px">Puntos ya conseguidos con resultados reales: <b>${ptsTxt(me.reales)}</b> de ${ptsTxt(me.pts)}</div>
     <div class="bar"><i style="width:${me.pts ? Math.min(100, 100 * me.reales / me.pts) : 0}%"></i></div></div>`;
+  h += cardParcial();
   h += `<div class="card"><h2>Federaciones</h2><div class="feds">${D.federaciones.map(f => {
     const [cls, txt] = fedState(f);
     return `<div class="fedbox"><b><span class="dot ${cls}"></span>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} ${esc(f.lugar)}</span><br>${txt}${f.nota ? `<br><span class="muted small">${esc(f.nota)}</span>` : ''}
@@ -418,6 +438,32 @@ function renderDirecto() {
     }).join('')}</tbody></table><p class="muted small"><span class="k-R">Verde</span>: resultado real ya nadado. Gris: marca de inscripción. <span class="k-E">Naranja</span>: mejor marca del nadador (cambio de alineación, o inscrito sin marca «NT» en el listado de series).</p></div>`;
   el.innerHTML = h;
   $('#all', el).onclick = () => { showAll = !showAll; renderDirecto(); };
+  const ap = $('#allp', el);
+  if (ap) ap.onclick = () => { showAllP = !showAllP; renderDirecto(); };
+}
+/* «Cómo vamos»: la clasificación solo con las pruebas que ya hemos nadado (se recalcula con cada actualización) */
+function cardParcial() {
+  const P = rankingParcial(D);
+  if (!P || P.evs.length >= D.orden.length) return '';
+  const R = P.R, i = R.findIndex(r => r.club === D.club);
+  if (i < 0) return '';
+  const me = R[i], up = R[i - 1], down = R[i + 1];
+  const list = showAllP ? R : R.filter((r, k) => k < 10 || r.club === D.club);
+  const est = R.filter(r => r.pts > r.reales).length;
+  return `<div class="card"><h2>Cómo vamos: solo lo ya nadado</h2>
+    <p class="muted small">Clasificación contando solo las <b>${P.evs.length} pruebas de ${D.orden.length}</b> que ya hemos nadado en Castellón:
+    ${P.evs.map(ev => esc(D.eventos[ev])).join(', ')}. Las demás no cuentan aquí.</p>
+    <div class="hero"><div class="big">${i + 1}º</div><div>
+      <div style="font-size:18px;font-weight:700">Castalia · ${ptsTxt(me.pts)} puntos</div>
+      <div class="muted small">${up ? `A ${ptsTxt(up.pts - me.pts)} del ${i}º (${esc(up.club)})` : 'Primeros'}${down ? ` · ${ptsTxt(me.pts - down.pts)} por delante del ${i + 2}º (${esc(down.club)})` : ''}</div>
+    </div></div>
+    <table><thead><tr><th>#</th><th>Club</th><th class="r">Puntos</th></tr></thead><tbody>${list.map(r => {
+      const k = R.indexOf(r) + 1;
+      return `<tr class="${r.club === D.club ? 'me' : ''} ${k === 6 ? 'cut' : ''}"><td>${k}</td><td>${esc(r.club)} <span class="fed">${FEDN[r.fed] || r.fed}</span>
+      <div class="bar"><i style="width:${r.pts ? Math.min(100, 100 * r.reales / r.pts) : 0}%"></i></div></td><td class="r t">${ptsTxt(r.pts)}</td></tr>`;
+    }).join('')}</tbody></table>
+    <p class="muted small">${est ? `${est} club${est > 1 ? 'es' : ''} aún tiene${est > 1 ? 'n' : ''} alguna de estas pruebas sin nadar en su federación: ahí cuenta su marca de inscripción (parte gris de la barra). ` : 'Todo son ya resultados reales. '}Se actualiza sola.</p>
+    <p><button class="btn" id="allp">${showAllP ? 'Ver solo los 10 primeros' : `Ver los ${R.length} clubes`}</button></p></div>`;
 }
 
 /* ------------------------------------------------------------------ equipo */
