@@ -158,9 +158,9 @@ def parse_event_header(line):
     return (g, dist, stroke, relay)
 
 
-IND_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>.+?)\s*(?P<time>' + TIME_RX + r'|NT)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
+IND_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>.+?)\s*(?P<time>' + TIME_RX + r'|\bNT\b)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 IND_NOTIME_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>\S.*?)\s*$')
-REL_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<text>[^,]+?)\s+(?P<time>' + TIME_RX + r'|NT)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
+REL_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<text>[^,]+?)\s+(?P<time>' + TIME_RX + r'|\bNT\b)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 # fila de nadador sin puesto delante (pdftotext dejó el puesto en la línea anterior, o empate sin puesto)
 NOPLACE_RX = re.compile(r'^\s+[^\d\s,][^\d,]*,[^\d]*?\s+\d{2}\s+[^\d\s].*?\s' + TIME_RX)
 IND2_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+?)\s+(?P<yy>\d{2})\s+(?P<club>\S.*?)\s+(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
