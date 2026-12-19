@@ -12,6 +12,11 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   (resultadosnatacionfmn.es). Aragón (`ARA_live`) se lee de
   `http://fanaragon.com/Splash/C_%20COPAARAGON2627/` (por https la conexión se corta) y `"pruebas"` limita la descarga
   a los números de las pruebas masculinas.
+  La C. Valenciana (`CV_live`, tipo `lsr_json`) usa natacion.app (natacion.app/eventos/12106), que tira de la API en JSON de
+  live.swimrankings.net: `https://live.swimrankings.net/meets/12106/` + `events.json`, `eventsBySession.json`,
+  `athletes.json` y `results/<id>.json` (solo las pruebas masculinas ya terminadas, estado 5). La página HTML
+  `live.swimrankings.net/12106/` da 404 y la prueba no sale en la portada, por eso la búsqueda automática no la encontraba.
+  Para otra competición de natacion.app basta con cambiar el número en la URL.
 - `build_web.py base`: en local, con todas las fuentes descargadas (`python3 copa/motor/copa/copa.py fetch`), rehace
   `base_pool.json`. Hace falta si cambia una lista de inscritos o se añade una federación.
 - `castalia.json`: mejores marcas de los nadadores de Castalia (actas FNCV y máster RFEN/FNCV, pasadas a 25 m) y mínimas

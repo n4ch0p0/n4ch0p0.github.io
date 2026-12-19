@@ -83,10 +83,11 @@
    "id": "CV_live",
    "fed": "CV",
    "kind": "result",
-   "type": "splash_index",
-   "enabled": false,
+   "type": "lsr_json",
+   "enabled": true,
    "live": true,
-   "url": "https://live.swimrankings.net/PENDIENTE/",
+   "url": "https://live.swimrankings.net/meets/12106/",
+   "web": "https://natacion.app/eventos/12106/",
    "label": "C. Valenciana: resultados EN DIRECTO (fase 19-20/12, Castellón)"
   },
   {
