@@ -147,7 +147,19 @@ def discover_live():
     return found
 
 
-def live_pool(base):
+def esperados(progs, fed='CV'):
+    """Cuántos nadadores (o relevos) tiene cada club en cada prueba según el listado de series."""
+    n = collections.Counter()
+    for p in progs:
+        for h in p['series']:
+            for c in h['calles']:
+                club = C.club_of(c['club'], fed)
+                if club:
+                    n[(club, tuple(p['ev']), p['relay'])] += 1
+    return n
+
+
+def live_pool(base, n_series=None):
     rows = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
     status = {k: dict(v) for k, v in base['status'].items()}
     found = discover_live()
@@ -161,13 +173,26 @@ def live_pool(base):
                 src = dict(src, url=found[src['fed']], enabled=True)
             else:
                 continue
-        C.fetch_source(src)
-        res = C.rows_from(C.load_source(src), src['fed'], src)
+        try:  # si una fuente falla, las demás se siguen actualizando
+            C.fetch_source(src)
+            res = C.rows_from(C.load_source(src), src['fed'], src)
+        except Exception as ex:
+            print(f"  [{src['id']}] fallo al leer la fuente: {type(ex).__name__}: {ex}")
+            continue
         if res:
             live.setdefault(src['fed'], []).extend(res)
             live_url = src.get('web') or src['url']
             status.setdefault(src['fed'], {})['live_url'] = live_url
     for fed, R in live.items():
+        # prueba aún en marcha: el resultado de un club solo entra cuando han nadado todos sus inscritos en ella
+        # (si no, se perdería la estimación de los que faltan); al terminar la prueba entra todo
+        n_base = collections.Counter((r['club'], r['ev'], r['relay']) for r in rows if r['fed'] == fed and r['kind'] != 'result')
+        if fed == 'CV' and n_series:
+            n_base = n_series
+        n_live = collections.Counter((r['club'], tuple(r['ev']), r['relay']) for r in R)
+        R = [r for r in R if not r.get('parcial') or n_live[(r['club'], tuple(r['ev']), r['relay'])] >= n_base[(r['club'], tuple(r['ev']), r['relay'])]]
+        if not R:
+            continue
         R = [anon(r) for r in R]
         for r in R:
             r['ev'] = tuple(r['ev'])
@@ -258,15 +283,15 @@ def main(mode):
     if mode == 'base':
         build_base()
     base = json.load(open(BASE, encoding='utf-8'))
-    if mode == 'live':
-        pool, clubs, status, found = live_pool(base)
-    else:
-        pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
-        clubs, status, found = base['clubs'], base['status'], {}
     # programa y series (de la FNCV): se leen antes de puntuar por los inscritos de Castalia sin marca
     ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
     hor = parse_horario(hor_txt) if hor_txt else {}
     progs = parse_series(ser_txt) if ser_txt else []
+    if mode == 'live':
+        pool, clubs, status, found = live_pool(base, esperados(progs))
+    else:
+        pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
+        clubs, status, found = base['clubs'], base['status'], {}
     pool = apply_lineup(fill_nt(pool, progs))
     ranking, pts, detail = C.score(pool, clubs)
     real = {c: sum(e['pts'] for e in detail[c] if e['kind'] == 'result') for c in clubs}

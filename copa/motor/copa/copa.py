@@ -113,23 +113,51 @@ def fetch_source(src, refresh=False):
     return got
 
 
+def get_json(url, dest, tries=3, keep=True):
+    """Descarga un JSON y comprueba que lo es (a veces el servidor devuelve otra cosa): si no, reintenta y, si sigue
+    fallando, deja el último bueno que hubiera. Devuelve el JSON leído o None."""
+    tmp = dest + '.new'
+    for k in range(tries):
+        if curl(url, tmp, timeout=60):
+            try:
+                data = json.load(open(tmp, encoding='utf-8-sig'))
+                os.replace(tmp, dest)
+                return data
+            except ValueError:
+                head = open(tmp, 'rb').read(80)
+                print(f"  aviso: {url} no devolvió JSON ({os.path.getsize(tmp)} bytes: {head!r})")
+                if head.lstrip().startswith(b'<'):  # página HTML (p. ej. control anti-bots): no se insiste
+                    break
+        time.sleep(2 * (k + 1))
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    if not keep:
+        return None
+    try:
+        return json.load(open(dest, encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        return None
+
+
 def fetch_lsr_json(src, d):
     """Resultados en JSON de live.swimrankings.net (lo que usa natacion.app): url = https://live.swimrankings.net/meets/{id}/
-    Baja la lista de pruebas, su estado, los deportistas y los resultados de las pruebas masculinas terminadas."""
+    Baja la lista de pruebas, su estado, los deportistas y los resultados de las pruebas masculinas empezadas o terminadas."""
     base = src['url'].rstrip('/') + '/'
-    for f in ('events', 'eventsBySession', 'athletes'):
-        if not curl(base + f + '.json', os.path.join(d, f + '.json'), timeout=60):
-            print(f"  [{src['id']}] no se pudo leer {base}{f}.json")
-            return 0
-    ev = json.load(open(os.path.join(d, 'events.json'), encoding='utf-8'))
-    ses = json.load(open(os.path.join(d, 'eventsBySession.json'), encoding='utf-8'))
-    hecho = {str(e['id']) for s in ses.get('sessions', []) for e in s.get('events', [])
-             if int(e.get('status') or 0) >= 5 or e.get('official')}
+    ses = get_json(base + 'eventsBySession.json', os.path.join(d, 'eventsBySession.json'), keep=False)
+    if not isinstance(ses, dict):
+        print(f"  [{src['id']}] {base} no responde con datos: se mantiene lo último descargado")
+        return 0
+    ev = get_json(base + 'events.json', os.path.join(d, 'events.json'))
+    get_json(base + 'athletes.json', os.path.join(d, 'athletes.json'))
+    if not isinstance(ev, dict):
+        print(f"  [{src['id']}] no se pudo leer la lista de pruebas de {base}")
+        return 0
+    estado = {str(e['id']): int(e.get('status') or 0) for s in ses.get('sessions', []) for e in s.get('events', [])}
     got = 0
     for k, e in ev.items():
-        if not isinstance(e, dict) or str(e.get('gender')) != '1' or not e.get('distance') or str(e.get('id')) not in hecho:
+        if not isinstance(e, dict) or str(e.get('gender')) != '1' or not e.get('distance') or estado.get(str(e.get('id')), 0) < 3:
             continue
-        got += curl(f"{base}results/{e['id']}.json", os.path.join(d, f"results_{e['id']}.json"), timeout=60)
+        got += get_json(f"{base}results/{e['id']}.json", os.path.join(d, f"results_{e['id']}.json")) is not None
         time.sleep(0.2)
     return got
 
@@ -138,23 +166,29 @@ LSR_STROKE = {'1': 'FR', '2': 'BK', '3': 'BR', '4': 'FLY', '5': 'IM'}
 
 
 def load_lsr_json(src, d):
-    fe = os.path.join(d, 'events.json')
-    if not os.path.exists(fe):
-        return []
-    ev = {str(e['id']): e for e in json.load(open(fe, encoding='utf-8')).values() if isinstance(e, dict) and e.get('distance')}
-    fa = os.path.join(d, 'athletes.json')
-    ath = {str(a['id']): a for a in (json.load(open(fa, encoding='utf-8')) if os.path.exists(fa) else [])}
+    def rd(name, default):
+        try:
+            return json.load(open(os.path.join(d, name), encoding='utf-8-sig'))
+        except (OSError, ValueError):
+            return default
+    ev = {str(e['id']): e for e in rd('events.json', {}).values() if isinstance(e, dict) and e.get('distance')}
+    ath = {str(a['id']): a for a in rd('athletes.json', []) if isinstance(a, dict)}
+    estado = {str(e['id']): (int(e.get('status') or 0), e.get('official'))
+              for s in rd('eventsBySession.json', {}).get('sessions', []) for e in s.get('events', [])}
     out = []
     for f in glob.glob(os.path.join(d, 'results_*.json')):
-        e = ev.get(f.rsplit('_', 1)[1][:-5])
+        eid = f.rsplit('_', 1)[1][:-5]
+        e = ev.get(eid)
         if not e or str(e.get('gender')) != '1':
             continue
+        est, oficial = estado.get(eid, (0, None))
+        parcial = est < 5 and not oficial  # prueba aún en marcha: faltan series por nadar
         m = re.match(r'(?:(\d) x )?(\d+)m$', e['distance'].strip())
         if not m or str(e.get('stroke')) not in LSR_STROKE:
             continue
         relay = bool(e.get('isrelay'))
         dist = (m.group(1) + 'x' if m.group(1) else '') + m.group(2)
-        R = json.load(open(f, encoding='utf-8'))
+        R = rd(os.path.basename(f), {})
         for r in (x for ag in R.get('agegroups', []) for x in ag.get('results', [])):
             st = str(r.get('swimtime') or '')
             if not re.fullmatch(TIME_RX, st) or not r.get('place') or int(r['place']) <= 0 or r.get('qualcode') in ('DSQ', 'DNS', 'DNF', 'DQ'):
@@ -170,7 +204,7 @@ def load_lsr_json(src, d):
             yy = str(r.get('agetext') or a.get('yob') or '')[-2:] or None
             out.append(dict(src=src['id'], kind=src['kind'], g='M', dist=dist, stroke=LSR_STROKE[str(e['stroke'])], relay=relay,
                             place=int(r['place']), name=name, yy=None if relay else yy, club_raw=club,
-                            time=tsec(st), course='S'))
+                            time=tsec(st), course='S', parcial=parcial))
     return out
 
 
@@ -271,7 +305,7 @@ def rows_from(swims, fed, src):
             continue
         out.append(dict(fed=FED_OF[c], club=c, ev=(s['dist'], s['stroke']), relay=s['relay'],
                         swimmer=c if s['relay'] else s['name'], yy=s['yy'], time=round(t, 2), src=src['id'],
-                        kind=src['kind'], label=src['label']))
+                        kind=src['kind'], label=src['label'], **({'parcial': True} if s.get('parcial') else {})))
     return out
 
 
