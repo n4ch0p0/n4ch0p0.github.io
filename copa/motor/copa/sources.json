@@ -37,8 +37,8 @@
    "type": "pdf",
    "enabled": true,
    "live": false,
-   "url": "https://www.fegan.org/fegan/tprd/2627/snat/res/20261218_copa_esp_div2/informe_inscricions_proba_v03.pdf",
-   "label": "Galicia: inscritos v03 (fase 18-20/12, Santiago). Comprobar si sale v04, v05..."
+   "url": "https://www.fegan.org/fegan/tprd/2627/snat/res/20261218_copa_esp_div2/informe_inscricions_proba_v05.pdf",
+   "label": "Galicia: inscritos v05 (fase 18-20/12, Santiago). Comprobar si sale v06, v07..."
   },
   {
    "id": "MAD_ins",
@@ -94,10 +94,10 @@
    "fed": "GAL",
    "kind": "result",
    "type": "splash_index",
-   "enabled": false,
+   "enabled": true,
    "live": true,
-   "url": "https://live.swimrankings.net/PENDIENTE/",
-   "label": "Galicia: resultados en directo (18-20/12)"
+   "url": "https://www.fegan.org/fegan/mm/tprd/2627/20261218_copa_esp_div2/index.html",
+   "label": "Galicia: resultados en directo (Santiago, 18-20/12), web de Splash de la FEGAN (enlace «Resultados» de fegan.org/post/3960)"
   },
   {
    "id": "MAD_live",
