@@ -165,7 +165,7 @@ def live_pool(base):
         res = C.rows_from(C.load_source(src), src['fed'], src)
         if res:
             live.setdefault(src['fed'], []).extend(res)
-            live_url = src['url']
+            live_url = src.get('web') or src['url']
             status.setdefault(src['fed'], {})['live_url'] = live_url
     for fed, R in live.items():
         R = [anon(r) for r in R]
