@@ -7,7 +7,7 @@
 `base` necesita antes `python3 copa/motor/copa/copa.py fetch`. `live` solo necesita lo que hay en git (lo usa GitHub Actions).
 En datos.json los nadadores de otros clubes van sin nombre (solo club y tiempo); los de Castalia, con nombre.
 """
-import collections, datetime, hashlib, html, json, os, re, sys, types
+import collections, datetime, hashlib, html, json, os, re, sys, types, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'copa'))
@@ -147,7 +147,45 @@ def discover_live():
     return found
 
 
-def live_pool(base):
+def nkey(x):
+    """Clave sin acentos ni signos (igual que normTxt de app.js)."""
+    x = ''.join(ch for ch in unicodedata.normalize('NFD', str(x or '')) if not unicodedata.combining(ch)).upper()
+    return re.sub(r'[^A-Z0-9]+', ' ', x).strip()
+
+
+def cv_live_cfg(progs):
+    """Lo que necesita app.js para leer desde el navegador los resultados de nuestra fase en natacion.app
+    (desde GitHub la API devuelve un control anti-bots; desde el navegador de quien mira la web, como natacion.app, sí va)."""
+    src = next((s for s in C.CFG['sources'] if s['fed'] == 'CV' and s.get('live') and s.get('type') == 'lsr_json'
+                and s.get('enabled') and 'PENDIENTE' not in s.get('url', '')), None)
+    if not src:
+        return None
+    clubes = {}
+    for p in progs:
+        for h in p['series']:
+            for c in h['calles']:
+                club = C.club_of(c['club'], 'CV')
+                if club:
+                    clubes[nkey(re.sub(r'\s+\d+$', '', c['club']))] = club
+    return dict(api=src['url'].rstrip('/') + '/', web=src.get('web') or src['url'], clubes=clubes,
+                esperados={f'{evk(ev)}|{club}': n for (club, ev, rel), n in esperados(progs).items()},
+                castalia={nkey(v['apellidos']): dict(id=k.lower().replace('ñ', 'n'), yy=v['yy'], nombre=v['nombre'])
+                          for k, v in CAST['nadadores'].items()})
+
+
+def esperados(progs, fed='CV'):
+    """Cuántos nadadores (o relevos) tiene cada club en cada prueba según el listado de series."""
+    n = collections.Counter()
+    for p in progs:
+        for h in p['series']:
+            for c in h['calles']:
+                club = C.club_of(c['club'], fed)
+                if club:
+                    n[(club, tuple(p['ev']), p['relay'])] += 1
+    return n
+
+
+def live_pool(base, n_series=None):
     rows = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
     status = {k: dict(v) for k, v in base['status'].items()}
     found = discover_live()
@@ -161,13 +199,26 @@ def live_pool(base):
                 src = dict(src, url=found[src['fed']], enabled=True)
             else:
                 continue
-        C.fetch_source(src)
-        res = C.rows_from(C.load_source(src), src['fed'], src)
+        try:  # si una fuente falla, las demás se siguen actualizando
+            C.fetch_source(src)
+            res = C.rows_from(C.load_source(src), src['fed'], src)
+        except Exception as ex:
+            print(f"  [{src['id']}] fallo al leer la fuente: {type(ex).__name__}: {ex}")
+            continue
         if res:
             live.setdefault(src['fed'], []).extend(res)
             live_url = src.get('web') or src['url']
             status.setdefault(src['fed'], {})['live_url'] = live_url
     for fed, R in live.items():
+        # prueba aún en marcha: el resultado de un club solo entra cuando han nadado todos sus inscritos en ella
+        # (si no, se perdería la estimación de los que faltan); al terminar la prueba entra todo
+        n_base = collections.Counter((r['club'], r['ev'], r['relay']) for r in rows if r['fed'] == fed and r['kind'] != 'result')
+        if fed == 'CV' and n_series:
+            n_base = n_series
+        n_live = collections.Counter((r['club'], tuple(r['ev']), r['relay']) for r in R)
+        R = [r for r in R if not r.get('parcial') or n_live[(r['club'], tuple(r['ev']), r['relay'])] >= n_base[(r['club'], tuple(r['ev']), r['relay'])]]
+        if not R:
+            continue
         R = [anon(r) for r in R]
         for r in R:
             r['ev'] = tuple(r['ev'])
@@ -258,15 +309,15 @@ def main(mode):
     if mode == 'base':
         build_base()
     base = json.load(open(BASE, encoding='utf-8'))
-    if mode == 'live':
-        pool, clubs, status, found = live_pool(base)
-    else:
-        pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
-        clubs, status, found = base['clubs'], base['status'], {}
     # programa y series (de la FNCV): se leen antes de puntuar por los inscritos de Castalia sin marca
     ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
     hor = parse_horario(hor_txt) if hor_txt else {}
     progs = parse_series(ser_txt) if ser_txt else []
+    if mode == 'live':
+        pool, clubs, status, found = live_pool(base, esperados(progs))
+    else:
+        pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
+        clubs, status, found = base['clubs'], base['status'], {}
     pool = apply_lineup(fill_nt(pool, progs))
     ranking, pts, detail = C.score(pool, clubs)
     real = {c: sum(e['pts'] for e in detail[c] if e['kind'] == 'result') for c in clubs}
@@ -366,7 +417,8 @@ def main(mode):
         eventos={evk(ev): C.evname(ev) for ev in C.ORDER}, orden=[evk(ev) for ev in C.ORDER], relevos_ev=[evk(ev) for ev in C.REL],
         programa=programa, nadadores=sorted(nad.values(), key=lambda s: s['nombre']), relevos=relevos,
         categorias=CAST['categorias'], minimas_fuente=CAST['minimas_fuente'], minimas_url=CAST['minimas_url'],
-        fuentes=dict(series=WEB['series_url'], horario=WEB['horario_url'], inscritos=WEB['inscritos_url']))
+        fuentes=dict(series=WEB['series_url'], horario=WEB['horario_url'], inscritos=WEB['inscritos_url']),
+        cv_live=cv_live_cfg(progs))
     json.dump(out, open(OUTF, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     pos = ranking.index(FOCUS) + 1
     print(f'datos.json ({mode}): Castalia {pos}º con {pts[FOCUS]:.1f} (reales {real[FOCUS]:.1f}); nadadores {len(nad)}, relevos {len(relevos)}; '
