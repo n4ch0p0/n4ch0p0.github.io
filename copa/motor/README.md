@@ -16,7 +16,10 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   live.swimrankings.net: `https://live.swimrankings.net/meets/12106/` + `events.json`, `eventsBySession.json`,
   `athletes.json` y `results/<id>.json` (solo las pruebas masculinas ya terminadas, estado 5). La página HTML
   `live.swimrankings.net/12106/` da 404 y la prueba no sale en la portada, por eso la búsqueda automática no la encontraba.
-  Para otra competición de natacion.app basta con cambiar el número en la URL.
+  Para otra competición de natacion.app basta con cambiar el número en la URL. Ojo: desde los servidores de GitHub
+  esa API suele devolver una página HTML de control anti-bots en vez del JSON; entonces la fuente se salta (sin parar
+  las demás) y se mantiene lo último bueno. Mientras una prueba está en marcha, el resultado de un club solo entra
+  cuando han nadado todos sus inscritos en ella según el listado de series.
 - `build_web.py base`: en local, con todas las fuentes descargadas (`python3 copa/motor/copa/copa.py fetch`), rehace
   `base_pool.json`. Hace falta si cambia una lista de inscritos o se añade una federación.
 - `castalia.json`: mejores marcas de los nadadores de Castalia (actas FNCV y máster RFEN/FNCV, pasadas a 25 m) y mínimas
