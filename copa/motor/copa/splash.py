@@ -161,6 +161,8 @@ def parse_event_header(line):
 IND_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>.+?)\s*(?P<time>' + TIME_RX + r'|\bNT\b)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 IND_NOTIME_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+,[^\d]*?)\s*(?P<yy>\d{1,2})\s+(?P<club>\S.*?)\s*$')
 REL_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<text>[^,]+?)\s+(?P<time>' + TIME_RX + r'|\bNT\b)(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
+# relevo empatado: Splash no repite el puesto («1. C.N. Alcobendas 14 ... 3:24.03» y debajo «C.N. Leganes 14 ... 3:24.03»)
+REL_NOPLACE_RX = re.compile(r'^\s+(?P<text>[^\d\s,][^,]*?)\s+(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 # fila de nadador sin puesto delante (pdftotext dejó el puesto en la línea anterior, o empate sin puesto)
 NOPLACE_RX = re.compile(r'^\s+[^\d\s,][^\d,]*,[^\d]*?\s+\d{2}\s+[^\d\s].*?\s' + TIME_RX)
 IND2_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+?)\s+(?P<yy>\d{2})\s+(?P<club>\S.*?)\s+(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
@@ -207,6 +209,15 @@ def parse_lines(text, source, kind):
         g, dist, stroke, relay = ev
         if relay:
             m = REL_RX.match(line)
+            if not m and kind == 'result' and out and out[-1]['relay'] and out[-1]['time'] is not None \
+                    and (out[-1]['g'], out[-1]['dist'], out[-1]['stroke']) == (g, dist, stroke):
+                m0 = REL_NOPLACE_RX.match(line)
+                # solo si es un empate de verdad: misma marca que el relevo de encima
+                nd = re.fullmatch(r'(\d+)x(\d+)', dist)
+                tot_m = int(nd.group(1)) * int(nd.group(2)) if nd else 0
+                if m0 and not re.search(r'Splash|Página|Registered|DSQ|DNS|BAJA', line) and tsec(m0.group('time')) == out[-1]['time'] \
+                        and tsec(m0.group('time')) >= 0.35 * tot_m:   # marca posible de relevo (no una tabla de puntos)
+                    m = REL_RX.match(f"{out[-1]['place']}. " + line.strip())
             if m and not re.search(r'\d{2}/\d{2}/\d{4}\s*-\s*\d', line[:40]):
                 txt = m.group('text')
                 if ',' not in txt and not re.search(r'Splash|Página|Registered', line):
