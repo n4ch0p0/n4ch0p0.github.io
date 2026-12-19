@@ -104,7 +104,8 @@ function liveRows(cfg) {
     for (const ag of R.agegroups || []) for (const r of ag.results || []) {
       const t = apiT(r.swimtime);
       if (t == null || !(+r.place > 0) || /^(DSQ|DNS|DNF|DQ)$/.test(r.qualcode || '')) continue;
-      const club = cfg.clubes[normTxt(String(r.clubname || '').replace(/\s+\d+$/, ''))];
+      // en los relevos no viene clubname: el club va en nametext con el número de equipo («Cst-Cst Costa Azahar 14»)
+      const club = cfg.clubes[normTxt(String(r.clubname || (rel ? r.nametext : '') || '').replace(/\s+\d+$/, ''))];
       if (!club) continue;
       let who = null;
       if (!rel) {
