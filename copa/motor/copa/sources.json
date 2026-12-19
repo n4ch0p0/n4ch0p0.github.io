@@ -104,10 +104,10 @@
    "fed": "MAD",
    "kind": "result",
    "type": "splash_index",
-   "enabled": false,
+   "enabled": true,
    "live": true,
-   "url": "https://live.swimrankings.net/PENDIENTE/",
-   "label": "Madrid: resultados en directo (18-20/12)"
+   "url": "https://www.resultadosnatacionfmn.es/TEMPORADA_26-27/06-COPA_DE_CLUBES_2_DIVISION_2026/index.html",
+   "label": "Madrid: resultados en directo (Leganés, 18-20/12), web de Splash de la FMN (enlace de la competición 1395 en federacionmadridnatacion.es)"
   },
   {
    "id": "ARA_live",
