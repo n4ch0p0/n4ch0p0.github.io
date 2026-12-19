@@ -7,7 +7,7 @@
 `base` necesita antes `python3 copa/motor/copa/copa.py fetch`. `live` solo necesita lo que hay en git (lo usa GitHub Actions).
 En datos.json los nadadores de otros clubes van sin nombre (solo club y tiempo); los de Castalia, con nombre.
 """
-import collections, datetime, hashlib, html, json, os, re, sys, types
+import collections, datetime, hashlib, html, json, os, re, sys, types, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'copa'))
@@ -145,6 +145,32 @@ def discover_live():
             if re.search(rx, low) and fed not in found:
                 found[fed] = f'https://live.swimrankings.net/{href[0]}/'
     return found
+
+
+def nkey(x):
+    """Clave sin acentos ni signos (igual que normTxt de app.js)."""
+    x = ''.join(ch for ch in unicodedata.normalize('NFD', str(x or '')) if not unicodedata.combining(ch)).upper()
+    return re.sub(r'[^A-Z0-9]+', ' ', x).strip()
+
+
+def cv_live_cfg(progs):
+    """Lo que necesita app.js para leer desde el navegador los resultados de nuestra fase en natacion.app
+    (desde GitHub la API devuelve un control anti-bots; desde el navegador de quien mira la web, como natacion.app, sí va)."""
+    src = next((s for s in C.CFG['sources'] if s['fed'] == 'CV' and s.get('live') and s.get('type') == 'lsr_json'
+                and s.get('enabled') and 'PENDIENTE' not in s.get('url', '')), None)
+    if not src:
+        return None
+    clubes = {}
+    for p in progs:
+        for h in p['series']:
+            for c in h['calles']:
+                club = C.club_of(c['club'], 'CV')
+                if club:
+                    clubes[nkey(re.sub(r'\s+\d+$', '', c['club']))] = club
+    return dict(api=src['url'].rstrip('/') + '/', web=src.get('web') or src['url'], clubes=clubes,
+                esperados={f'{evk(ev)}|{club}': n for (club, ev, rel), n in esperados(progs).items()},
+                castalia={nkey(v['apellidos']): dict(id=k.lower().replace('ñ', 'n'), yy=v['yy'], nombre=v['nombre'])
+                          for k, v in CAST['nadadores'].items()})
 
 
 def esperados(progs, fed='CV'):
@@ -391,7 +417,8 @@ def main(mode):
         eventos={evk(ev): C.evname(ev) for ev in C.ORDER}, orden=[evk(ev) for ev in C.ORDER], relevos_ev=[evk(ev) for ev in C.REL],
         programa=programa, nadadores=sorted(nad.values(), key=lambda s: s['nombre']), relevos=relevos,
         categorias=CAST['categorias'], minimas_fuente=CAST['minimas_fuente'], minimas_url=CAST['minimas_url'],
-        fuentes=dict(series=WEB['series_url'], horario=WEB['horario_url'], inscritos=WEB['inscritos_url']))
+        fuentes=dict(series=WEB['series_url'], horario=WEB['horario_url'], inscritos=WEB['inscritos_url']),
+        cv_live=cv_live_cfg(progs))
     json.dump(out, open(OUTF, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     pos = ranking.index(FOCUS) + 1
     print(f'datos.json ({mode}): Castalia {pos}º con {pts[FOCUS]:.1f} (reales {real[FOCUS]:.1f}); nadadores {len(nad)}, relevos {len(relevos)}; '

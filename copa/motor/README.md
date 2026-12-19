@@ -20,6 +20,10 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   esa API suele devolver una página HTML de control anti-bots en vez del JSON; entonces la fuente se salta (sin parar
   las demás) y se mantiene lo último bueno. Mientras una prueba está en marcha, el resultado de un club solo entra
   cuando han nadado todos sus inscritos en ella según el listado de series.
+  Por eso la web (`app.js`) lee además esos resultados **desde el navegador** de quien la mira, como hace la propia
+  natacion.app (la API permite peticiones de cualquier web: `access-control-allow-origin: *`), con la configuración que
+  deja `build_web.py` en `datos.json` → `cv_live` (URL, clubes, inscritos por club y prueba, nadadores de Castalia), y
+  recalcula la clasificación igual que `copa.score` (probado: mismo resultado que Python con los mismos ficheros).
 - `build_web.py base`: en local, con todas las fuentes descargadas (`python3 copa/motor/copa/copa.py fetch`), rehace
   `base_pool.json`. Hace falta si cambia una lista de inscritos o se añade una federación.
 - `castalia.json`: mejores marcas de los nadadores de Castalia (actas FNCV y máster RFEN/FNCV, pasadas a 25 m) y mínimas

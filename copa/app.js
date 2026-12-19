@@ -66,22 +66,146 @@ const prog = n => D.programa.find(p => p.prueba === n);
 const progIdx = n => D.programa.findIndex(p => p.prueba === n);
 const niceName = n => n || '';
 
+/* ------------------------------------------------------------------ C. Valenciana en directo, desde el navegador
+   Desde los servidores de GitHub la API de natacion.app (live.swimrankings.net) devuelve un control anti-bots en vez de
+   los datos, así que los resultados de nuestra fase se leen aquí, desde el navegador de quien mira la web (como hace la
+   propia natacion.app), y se recalcula la clasificación igual que en build_web.py. */
+const LSR_STROKE = { 1: 'FR', 2: 'BK', 3: 'BR', 4: 'FLY', 5: 'IM' };
+const LV = { ev: null, ath: null, st: {}, res: {}, at: null, firma: '' };
+const normTxt = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+const getJ = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+function apiT(x) {
+  const m = /^(?:(\d+):)?(\d{1,2})[.,](\d{2})$/.exec(String(x || '').trim());
+  return m ? Math.round(((+m[1] || 0) * 60 + +m[2] + +m[3] / 100) * 100) / 100 : null;
+}
+async function fetchLive(cfg) {
+  const ses = await getJ(cfg.api + 'eventsBySession.json');
+  if (!LV.ev) LV.ev = await getJ(cfg.api + 'events.json');
+  if (!LV.ath) LV.ath = await getJ(cfg.api + 'athletes.json').catch(() => []);
+  const st = {};
+  (ses.sessions || []).forEach(s => (s.events || []).forEach(e => { st[e.id] = { s: +e.status || 0, fin: +e.status >= 5 || !!e.official }; }));
+  // pruebas masculinas empezadas o terminadas; las que ya estaban terminadas y leídas no se vuelven a pedir
+  const todo = Object.values(LV.ev).filter(e => e && e.distance && String(e.gender) === '1' && st[e.id] && st[e.id].s >= 3
+    && !(LV.st[e.id] && LV.st[e.id].fin && LV.res[e.id]));
+  await Promise.all(todo.map(e => getJ(`${cfg.api}results/${e.id}.json`).then(j => { LV.res[e.id] = j; }).catch(() => null)));
+  LV.st = st;
+  LV.at = new Date();
+}
+function liveRows(cfg) {
+  const ath = {};
+  (Array.isArray(LV.ath) ? LV.ath : []).forEach(a => { ath[a.id] = a; });
+  const out = [];
+  for (const [id, R] of Object.entries(LV.res)) {
+    const e = LV.ev[id];
+    const m = e && /^(?:(\d) x )?(\d+)m$/.exec(String(e.distance || '').trim());
+    if (!m || !LSR_STROKE[e.stroke] || String(e.gender) !== '1') continue;
+    const ev = (m[1] ? m[1] + 'x' : '') + m[2] + LSR_STROKE[e.stroke], rel = !!e.isrelay;
+    const fin = !!(LV.st[id] && LV.st[id].fin);
+    for (const ag of R.agegroups || []) for (const r of ag.results || []) {
+      const t = apiT(r.swimtime);
+      if (t == null || !(+r.place > 0) || /^(DSQ|DNS|DNF|DQ)$/.test(r.qualcode || '')) continue;
+      const club = cfg.clubes[normTxt(String(r.clubname || '').replace(/\s+\d+$/, ''))];
+      if (!club) continue;
+      let who = null;
+      if (!rel) {
+        const a = ath[r.athleteid], k = a ? normTxt(a.lastname) : '';
+        who = cfg.castalia[k] || Object.entries(cfg.castalia).map(([kk, v]) => (` ${normTxt(r.nametext)}`.endsWith(` ${kk}`) ? v : null)).find(Boolean) || null;
+      }
+      out.push({ ev, rel, club, t, fin, who });
+    }
+  }
+  return out;
+}
+/* puntos de todas las pruebas con el campo nacional + Castalia (2 por club, 1 relevo; empates a partes iguales) */
+function rescore(X) {
+  const tot = {}, real = {}, kinds = {}, KN = { R: 'result', I: 'entry', T: 'proxy', E: 'estimate' };
+  X.ranking.forEach(r => { tot[r.club] = 0; real[r.club] = 0; kinds[r.club] = {}; });
+  for (const ev of X.orden) {
+    const rel = X.relevos_ev.includes(ev);
+    const E = (X.campo[ev] || []).map(f => ({ t: f[0], club: f[1], k: f[3] })).concat(X.castalia.filter(e => e.ev === ev)
+      .map(e => ({ t: e.t, club: X.club, k: e.tipo === 'result' ? 'R' : e.tipo === 'estimate' ? 'E' : 'I', row: e })));
+    E.sort((a, b) => cs(a.t) - cs(b.t));
+    for (let i = 0; i < E.length;) {
+      let j = i, s = 0;
+      while (j < E.length && cs(E[j].t) === cs(E[i].t)) j++;
+      for (let q = i + 1; q <= j; q++) s += ptsPlace(q, rel);
+      const pts = s / (j - i);
+      for (const e of E.slice(i, j)) {
+        tot[e.club] = (tot[e.club] || 0) + pts;
+        if (e.k === 'R') real[e.club] = (real[e.club] || 0) + pts;
+        const kd = (kinds[e.club] = kinds[e.club] || {});
+        kd[KN[e.k]] = (kd[KN[e.k]] || 0) + 1;
+        if (e.row) { e.row.puesto = i + 1; e.row.pts = pts; }
+      }
+      i = j;
+    }
+  }
+  const r1 = v => Math.round((v || 0) * 10) / 10;
+  X.ranking = X.ranking.map(r => ({ ...r, pts: r1(tot[r.club]), reales: r1(real[r.club]), datos: kinds[r.club] || {} }))
+    .sort((a, b) => b.pts - a.pts || (a.club < b.club ? -1 : a.club > b.club ? 1 : 0));
+}
+/* aplica a una copia de los datos lo leído de natacion.app */
+function withLive(base) {
+  const cfg = base.cv_live;
+  if (!cfg || !LV.at) return base;
+  const X = JSON.parse(JSON.stringify(base));
+  const g = {};
+  liveRows(cfg).forEach(r => { (g[r.ev + '|' + r.club] = g[r.ev + '|' + r.club] || []).push(r); });
+  const evs = new Set(), mine = {};
+  for (const [k, L] of Object.entries(g)) {
+    const [ev, club] = k.split('|');
+    // prueba en marcha: el club solo entra cuando han nadado todos sus inscritos (si no, se perdería su estimación)
+    if (!L.every(r => r.fin) && L.length < (cfg.esperados[k] || 0)) continue;
+    evs.add(ev);
+    L.sort((a, b) => a.t - b.t);
+    const top = L.slice(0, L[0].rel ? 1 : 2);
+    if (club === X.club) {
+      mine[ev] = top;
+      X.castalia = X.castalia.filter(e => e.ev !== ev).concat(top.map(r => ({ ev, nombre: X.eventos[ev], relevo: r.rel,
+        nadador: r.rel ? null : (r.who ? r.who.nombre : 'Castalia'), t: r.t, puesto: 0, pts: 0, tipo: 'result', _who: r.who })));
+    } else {
+      X.campo[ev] = (X.campo[ev] || []).filter(f => f[1] !== club).concat(top.map(r => [r.t, club, 'CV', 'R'])).sort((a, b) => a[0] - b[0]);
+    }
+  }
+  if (!evs.size) return base;
+  rescore(X);
+  const res = e => ({ t: e.t, puesto: e.puesto, pts: e.pts });
+  X.nadadores.forEach(s => s.pruebas.forEach(x => {
+    const e = X.castalia.find(c => c.ev === x.ev && !c.relevo && c._who && c._who.id === s.id);
+    if (e) x.resultado = res(e);
+    else if (mine[x.ev]) x.resultado = null;   // la prueba ya está nadada y no puntúa (o no salió)
+  }));
+  X.relevos.forEach(r => { const e = X.castalia.find(c => c.ev === r.ev && c.relevo); if (e && mine[r.ev]) r.resultado = res(e); });
+  X.federaciones.forEach(f => { if (f.fed === 'CV') { f.con_resultados = Math.max(f.con_resultados || 0, evs.size); f.directo = cfg.web; } });
+  X.castalia.forEach(e => { delete e._who; });
+  X.vivo_cv = LV.at.toISOString();
+  return X;
+}
+
 /* ------------------------------------------------------------------ carga */
+let BASE = null;
 async function load() {
   const urls = [location.hostname.endsWith('github.io') ? RAW : null, 'datos.json'].filter(Boolean);
   const got = await Promise.all(urls.map(u => fetch(`${u}?t=${Date.now()}`, { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null)).catch(() => null)));
-  const best = got.filter(Boolean).sort((a, b) => (b.generado || '').localeCompare(a.generado || ''))[0];
+  const best = got.filter(Boolean).sort((a, b) => (b.generado || '').localeCompare(a.generado || ''))[0] || BASE;
   if (!best) { $('#estado').textContent = 'No se han podido cargar los datos. Vuelve a intentarlo en un momento.'; return; }
-  const changed = !D || D.generado !== best.generado;
-  D = best;
+  BASE = best;
+  if (best.cv_live) {
+    try { await fetchLive(best.cv_live); } catch (e) { /* si natacion.app no responde, se queda lo del servidor */ }
+  }
+  const firma = best.generado + '|' + JSON.stringify(LV.st) + '|' + Object.keys(LV.res).length;
+  const changed = !D || firma !== LV.firma;
+  LV.firma = firma;
+  D = withLive(best);
   if (changed) render(); else estado();
 }
 function estado() {
   const n = D.federaciones.reduce((a, f) => a + (f.con_resultados || 0), 0);
   const t = new Date(D.generado);
+  const vivo = D.vivo_cv ? ` · C. Valenciana en directo desde natacion.app (${new Date(D.vivo_cv).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })})` : '';
   $('#estado').innerHTML = `Datos de las ${t.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} del
-    ${t.toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' })} (${hace(D.generado)}) · ${n} pruebas ya con resultados en España
+    ${t.toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' })} (${hace(D.generado)}) · ${n} pruebas ya con resultados en España${vivo}
     · se actualiza sola cada minuto`;
 }
 function render() {
