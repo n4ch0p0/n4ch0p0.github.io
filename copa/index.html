@@ -6,7 +6,29 @@
 <meta name="theme-color" content="#0b2a4a">
 <meta name="robots" content="noindex">
 <title>Copa de España 2ª · Castalia</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261220b">
+<style>
+/* portada: va aquí dentro (no en style.css) para que nunca se vea sin estilo aunque el navegador tenga un style.css viejo */
+body.con-portada { overflow: hidden; }
+.portada { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
+  padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom));
+  background: radial-gradient(120% 80% at 50% 0%, #1565c0 0%, transparent 60%), linear-gradient(160deg, #0b2a4a, #0f4c81 60%, #00a3c4);
+  color: #fff; text-align: center; overflow-y: auto; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; box-sizing: border-box; }
+.portada-in { max-width: 520px; animation: portada-in .6s ease-out both; }
+.portada-logo { width: 72px; height: 72px; font-size: 36px; margin: 0 auto 18px; box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  border-radius: 50%; background: #fff; color: #0b2a4a; font-weight: 800; display: grid; place-items: center; }
+.portada-k { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.portada h2 { text-wrap: balance; margin: 0 0 14px; font-size: clamp(32px, 9vw, 52px); line-height: 1.08; font-weight: 800; letter-spacing: -.01em; }
+.portada-s { margin: 0 0 28px; font-size: 16px; line-height: 1.5; opacity: .92; text-wrap: balance; }
+.portada-btn { border: 0; border-radius: 999px; background: #fff; color: #0b2a4a; font: inherit; font-size: 17px; font-weight: 700;
+  padding: 14px 30px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: transform .15s ease; }
+.portada-btn:hover { transform: translateY(-1px); }
+.portada-btn:active { transform: translateY(1px); }
+.portada-btn:focus-visible { outline: 3px solid #ffd54f; outline-offset: 3px; }
+@keyframes portada-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .portada-in { animation: none; } .portada-btn { transition: none; } }
+</style>
 </head>
 <body>
 <div id="portada" class="portada" role="dialog" aria-modal="true" aria-labelledby="portada-t">
@@ -14,7 +36,6 @@
     <div class="logo portada-logo" aria-hidden="true">C</div>
     <p class="portada-k">Copa de España 2ª División · 2026-27</p>
     <h2 id="portada-t">¡El Castalia está en Primera!</h2>
-    <p class="portada-broma">Y no gracias a Saúl: no esperábamos nada de él e igual nos defraudó.</p>
     <p class="portada-s">5º de España con 1902,5 puntos: suben los 6 primeros.<br>3 oros, 2 platas y 2 bronces.</p>
     <button id="portada-btn" class="portada-btn" type="button">Accede a la página</button>
   </div>
@@ -67,6 +88,6 @@
   Puntuación 2ª: 67-64-62 y desde el 4º, 65 menos el puesto (relevos 134-128-124 y 130 menos 2 × el puesto).</p>
   <p id="fuentes"></p>
 </footer>
-<script src="app.js"></script>
+<script src="app.js?v=20261220b"></script>
 </body>
 </html>
