@@ -185,7 +185,27 @@ def esperados(progs, fed='CV'):
     return n
 
 
+# pruebas ya terminadas en cada federación (las rellena live_pool): ahí un club sin resultado (descalificado, baja...) no puntúa
+TERMINADAS = collections.defaultdict(set)
+
+
+def terminadas(R):
+    """(ev, relay) de las pruebas con resultados que ya han acabado: ninguna fila «parcial» (natacion.app marca las pruebas
+    en marcha) y, además, ya hay resultados de una prueba posterior del programa o de todas las pruebas (las listas de
+    Splash no dicen si la prueba ha acabado, pero el orden de pruebas es obligatorio)."""
+    con = {(tuple(r['ev']), r['relay']) for r in R}
+    par = {(tuple(r['ev']), r['relay']) for r in R if r.get('parcial')}
+    idx = {ev: i for i, ev in enumerate(C.ORDER)}
+    con = {k for k in con if k[0] in idx}
+    if not con:
+        return set()
+    last = max(idx[k[0]] for k in con)
+    todas = len({k[0] for k in con}) == len(C.ORDER)
+    return {k for k in con if k not in par and (idx[k[0]] < last or todas)}
+
+
 def live_pool(base, n_series=None):
+    TERMINADAS.clear()
     rows = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
     status = {k: dict(v) for k, v in base['status'].items()}
     found = discover_live()
@@ -216,6 +236,8 @@ def live_pool(base, n_series=None):
         if fed == 'CV' and n_series:
             n_base = n_series
         n_live = collections.Counter((r['club'], tuple(r['ev']), r['relay']) for r in R)
+        fin = terminadas(R)
+        TERMINADAS[fed] |= fin
         R = [r for r in R if not r.get('parcial') or n_live[(r['club'], tuple(r['ev']), r['relay'])] >= n_base[(r['club'], tuple(r['ev']), r['relay'])]]
         if not R:
             continue
@@ -229,8 +251,9 @@ def live_pool(base, n_series=None):
         for r in rows:
             if r['fed'] != fed:
                 keep.append(r)
-            elif not was_proxy and (r['club'], r['ev'], r['relay']) not in keyed and r['kind'] != 'result':
-                keep.append(r)
+            elif not was_proxy and (r['club'], r['ev'], r['relay']) not in keyed and r['kind'] != 'result' \
+                    and (r['ev'], r['relay']) not in fin:
+                keep.append(r)   # aún no ha nadado: se queda su marca de inscripción
         rows = keep + R
         st = status.setdefault(fed, {})
         st['result'] = sorted({C.evname(e) for e, _ in done})
@@ -256,7 +279,7 @@ def apply_lineup(pool):
         ev = ev_tuple(cb['ev'])
         baja, alta = CAST['nadadores'][cb['baja']], CAST['nadadores'][cb['alta']]
         mine = [r for r in out if r['club'] == FOCUS and tuple(r['ev']) == ev and not r['relay']]
-        if any(r['kind'] == 'result' for r in mine):
+        if any(r['kind'] == 'result' for r in mine) or (ev, False) in TERMINADAS['CV']:
             continue
         out = [r for r in out if not (r in mine and norm(r['swimmer'].split(',')[0]) == norm(baja['apellidos']))]
         if any(norm(r['swimmer'].split(',')[0]) == norm(alta['apellidos']) for r in mine):
@@ -278,6 +301,8 @@ def fill_nt(pool, progs):
         if p['relay']:
             continue
         ev = tuple(p['ev'])
+        if (ev, False) in TERMINADAS['CV']:
+            continue
         for h in p['series']:
             for c in h['calles']:
                 if 'Cst-Cst' not in c['club'] or c['t'] is not None:
@@ -408,7 +433,8 @@ def main(mode):
     for fed, cal in WEB['calendario'].items():
         st = status.get(fed, {})
         feds.append(dict(fed=fed, nombre=C.FEDN[fed], fechas=cal['fechas'], lugar=cal.get('lugar', ''), nota=cal.get('nota', ''),
-                         con_resultados=st.get('n_result_events', 0), base=st.get('base'), directo=st.get('live_url') or found.get(fed)))
+                         con_resultados=st.get('n_result_events', 0), base=st.get('base'), directo=st.get('live_url') or found.get(fed),
+                         oficial=cal.get('oficial', []), oficial_nota=cal.get('oficial_nota', '')))
     out = dict(
         generado=now().isoformat(timespec='seconds'), modo=mode, club=FOCUS,
         ranking=[dict(club=c, fed=C.FED_OF[c], pts=round(pts[c], 1), reales=round(real[c], 1),

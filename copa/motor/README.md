@@ -20,6 +20,11 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
   esa API suele devolver una página HTML de control anti-bots en vez del JSON; entonces la fuente se salta (sin parar
   las demás) y se mantiene lo último bueno. Mientras una prueba está en marcha, el resultado de un club solo entra
   cuando han nadado todos sus inscritos en ella según el listado de series.
+  Cuando una prueba ya ha terminado en una federación, el club que no tiene resultado en ella (descalificado, baja, no
+  presentado) no puntúa: se le quita la marca de inscripción. Una prueba está terminada si no tiene filas «parciales»
+  (natacion.app marca las pruebas en marcha) y ya hay resultados de una prueba posterior del programa, o de todas (las
+  listas de Splash no dicen si la prueba ha acabado, pero el orden de pruebas es obligatorio). Lo mismo hace `app.js`
+  con lo que lee de natacion.app.
   Por eso la web (`app.js`) lee además esos resultados **desde el navegador** de quien la mira, como hace la propia
   natacion.app (la API permite peticiones de cualquier web: `access-control-allow-origin: *`), con la configuración que
   deja `build_web.py` en `datos.json` → `cv_live` (URL, clubes, inscritos por club y prueba, nadadores de Castalia), y
@@ -40,6 +45,12 @@ La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Es
 - No se usan resultados de otras temporadas (las fuentes `P2526_*` y `P2425_*` de `copa/sources.json` están desactivadas).
   Los clubes de federaciones sin ningún dato de esta temporada salen aparte en la web, sin puntos.
 - `web.json`: URLs de series, horario e inscritos de la FNCV, calendario de federaciones y patrones de detección del directo.
+  `calendario.<federación>.oficial` son los enlaces a los resultados oficiales de cada fase que salen en la pestaña
+  «Resultados» de la web (si no hay enlace, `oficial_nota` explica de dónde salen).
+- Pestaña «Resultados» (`app.js`, `renderResultados`): clasificación final contando solo resultados oficiales (filas `R` de
+  `campo` y resultados de Castalia, sin marcas de inscripción ni estimaciones), con los empates a puntos decididos por
+  número de primeros, segundos y terceros puestos; resultados de Castalia con su puesto nacional; resultados por prueba
+  (2 por club, 1 relevo) y enlaces a las actas de cada federación. La clasificación oficial definitiva es la de la RFEN.
 
 Actualizar a mano (sin Actions): `python3 copa/motor/build_web.py live`, y luego `git add copa/datos.json`, commit y push a `main`.
 Necesita Python 3, `curl` y `pdftotext` (paquete poppler-utils).

@@ -97,3 +97,9 @@ summary { cursor: pointer; color: var(--brand2); font-weight: 600; font-size: 14
 .pie { color: var(--dim); font-size: 12px; padding-bottom: 30px; }
 .pie a { color: var(--brand2); }
 .sess { font-size: 13px; font-weight: 700; color: var(--brand2); margin: 16px 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+table.tight th, table.tight td { padding: 6px 4px; }
+@media (max-width: 340px) { table.tight { font-size: 12.5px; } table.tight th { letter-spacing: 0; } }
+.sel { font: inherit; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); }
+@media (max-width: 420px) { .tabs button { padding: 10px 2px 12px; font-size: 14px; } }
+.fedbox a { color: var(--brand2); }
