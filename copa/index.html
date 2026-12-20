@@ -9,6 +9,31 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="portada" class="portada" role="dialog" aria-modal="true" aria-labelledby="portada-t">
+  <div class="portada-in">
+    <div class="logo portada-logo" aria-hidden="true">C</div>
+    <p class="portada-k">Copa de España 2ª División · 2026-27</p>
+    <h2 id="portada-t">¡El Castalia está en Primera!</h2>
+    <p class="portada-broma">Y no gracias a Saúl: no esperábamos nada de él e igual nos defraudó.</p>
+    <p class="portada-s">5º de España con 1902,5 puntos: suben los 6 primeros.<br>3 oros, 2 platas y 2 bronces.</p>
+    <button id="portada-btn" class="portada-btn" type="button">Accede a la página</button>
+  </div>
+</div>
+<script>
+(function () {
+  var p = document.getElementById('portada');
+  var visto = false;
+  try { visto = sessionStorage.getItem('copa_portada') === '1'; } catch (e) {}
+  if (visto) { p.remove(); return; }
+  document.body.classList.add('con-portada');
+  var btn = document.getElementById('portada-btn');
+  btn.onclick = function () {
+    try { sessionStorage.setItem('copa_portada', '1'); } catch (e) {}
+    p.remove();
+    document.body.classList.remove('con-portada');
+  };
+})();
+</script>
 <header class="top">
   <div class="wrap">
     <div class="brand">
