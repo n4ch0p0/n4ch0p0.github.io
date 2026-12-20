@@ -162,6 +162,37 @@ function rankingParcial(X) {
   const R = X.ranking.filter(r => n[r.club]).map(r => ({ club: r.club, fed: r.fed, pts: r1(tot[r.club]), reales: r1(real[r.club]) })).sort(porPuntos);
   return { evs, R };
 }
+/* clasificación solo con resultados oficiales (ninguna marca de inscripción ni estimación). Los empates a puntos se
+   deciden por el número de primeros puestos, luego de segundos, etc. (normativa): se cuentan 1º, 2º y 3º */
+function rankingOficial(X) {
+  const Y = { ...X, campo: {}, castalia: X.castalia.filter(e => e.tipo === 'result').map(e => ({ ...e })) };
+  for (const ev of X.orden) Y.campo[ev] = (X.campo[ev] || []).filter(f => f[3] === 'R');
+  const { tot, n } = puntua(Y, X.orden, true);
+  const med = {};
+  for (const ev of X.orden) {
+    tablaPrueba(Y, ev).forEach(f => { if (f.puesto <= 3) (med[f.club] = med[f.club] || [0, 0, 0])[f.puesto - 1]++; });
+  }
+  const R = X.ranking.filter(r => n[r.club]).map(r => ({ club: r.club, fed: r.fed, pts: r1(tot[r.club]), med: med[r.club] || [0, 0, 0] }))
+    .sort((a, b) => b.pts - a.pts || b.med[0] - a.med[0] || b.med[1] - a.med[1] || b.med[2] - a.med[2] || (a.club < b.club ? -1 : 1));
+  const sinResultado = X.orden.reduce((a, ev) => a + (X.campo[ev] || []).filter(f => f[3] !== 'R').length, 0)
+    + X.castalia.filter(e => e.tipo !== 'result').length;
+  return { R, Y, sinResultado };
+}
+/* resultados de una prueba a nivel nacional (2 por club, 1 relevo): puesto (con empates), tiempo, club y puntos */
+function tablaPrueba(X, ev) {
+  const rel = X.relevos_ev.includes(ev);
+  const E = (X.campo[ev] || []).map(f => ({ t: f[0], club: f[1], fed: f[2], k: f[3] }))
+    .concat(X.castalia.filter(e => e.ev === ev).map(e => ({ t: e.t, club: X.club, fed: 'CV', k: e.tipo === 'result' ? 'R' : 'I', nadador: e.nadador })));
+  E.sort((a, b) => cs(a.t) - cs(b.t) || (a.club < b.club ? -1 : 1));
+  for (let i = 0; i < E.length;) {
+    let j = i, s = 0;
+    while (j < E.length && cs(E[j].t) === cs(E[i].t)) j++;
+    for (let q = i + 1; q <= j; q++) s += ptsPlace(q, rel);
+    for (let q = i; q < j; q++) { E[q].puesto = i + 1; E[q].pts = s / (j - i); E[q].empate = j - i > 1; }
+    i = j;
+  }
+  return E;
+}
 /* aplica a una copia de los datos lo leído de natacion.app */
 function withLive(base) {
   const cfg = base.cv_live;
@@ -184,6 +215,19 @@ function withLive(base) {
         nadador: r.rel ? null : (r.who ? r.who.nombre : 'Castalia'), t: r.t, puesto: 0, pts: 0, tipo: 'result', _who: r.who })));
     } else {
       X.campo[ev] = (X.campo[ev] || []).filter(f => f[1] !== club).concat(top.map(r => [r.t, club, 'CV', 'R'])).sort((a, b) => a[0] - b[0]);
+    }
+  }
+  // prueba ya terminada: los clubes de la C. Valenciana sin resultado en ella (descalificados, bajas) no puntúan;
+  // se les quita la marca de inscripción que traía el servidor
+  for (const ev of hechas) {
+    const con = new Set(Object.keys(g).filter(k => k.split('|')[0] === ev).map(k => k.split('|')[1]));
+    const n0 = (X.campo[ev] || []).length;
+    X.campo[ev] = (X.campo[ev] || []).filter(f => !(f[2] === 'CV' && f[3] !== 'R' && !con.has(f[1])));
+    if (X.campo[ev].length !== n0) evs.add(ev);
+    if (!con.has(X.club) && X.castalia.some(e => e.ev === ev && e.tipo !== 'result')) {
+      X.castalia = X.castalia.filter(e => !(e.ev === ev && e.tipo !== 'result'));
+      mine[ev] = [];
+      evs.add(ev);
     }
   }
   if (!evs.size) return base;
@@ -233,6 +277,7 @@ function render() {
   renderNadadores();
   renderDirecto();
   renderEquipo();
+  renderResultados();
   $('#fuentes').innerHTML = `Fuentes: <a href="${esc(D.fuentes.series)}">series</a>, <a href="${esc(D.fuentes.horario)}">horario</a> e
     <a href="${esc(D.fuentes.inscritos)}">inscritos</a> de la FNCV · <a href="${esc(D.minimas_url)}">mínimas RFEN</a> ·
     resultados de las federaciones y de live.swimrankings.net.`;
@@ -428,7 +473,7 @@ function renderDirecto() {
       `${esc(r.club)} <span class="fed">${FEDN[r.fed] || r.fed}</span>`).join(' · ')}</p></details>` : ''}</div>`;
   const byEv = {};
   D.castalia.forEach(e => { (byEv[e.ev] = byEv[e.ev] || []).push(e); });
-  h += `<div class="card"><h2>Castalia prueba a prueba</h2><table><thead><tr><th>Prueba</th><th>Quién</th><th class="r">Tiempo</th>
+  h += `<div class="card"><h2>Castalia prueba a prueba</h2><table class="tight"><thead><tr><th>Prueba</th><th>Quién</th><th class="r">Tiempo</th>
     <th class="r">Puesto</th><th class="r">Pts</th></tr></thead><tbody>${D.orden.map(ev => {
       const L = byEv[ev] || [];
       if (!L.length) return `<tr><td>${esc(D.eventos[ev])}</td><td class="muted" colspan="4">sin marca</td></tr>`;
@@ -492,6 +537,82 @@ function renderEquipo() {
     renderNadadores();
     window.scrollTo({ top: 0 });
   });
+}
+
+/* ------------------------------------------------------------------ resultados oficiales */
+let showAllO = false, showAllEv = false;
+let evRes = localStorage.getItem('copa_ev_res') || '';
+const medTxt = m => [['1º', m[0]], ['2º', m[1]], ['3º', m[2]]].filter(x => x[1]).map(x => `${x[0]} ×${x[1]}`).join(' · ');
+function renderResultados() {
+  const el = $('#resultados');
+  const O = rankingOficial(D), R = O.R;
+  const nEv = D.orden.length;
+  const falta = D.federaciones.filter(f => (f.con_resultados || 0) < nEv);
+  const i = R.findIndex(r => r.club === D.club);
+  let h = '';
+  if (falta.length || O.sinResultado) {
+    h += `<div class="banner warn small">Aún no está todo nadado${falta.length ? ` (faltan resultados de ${esc(falta.map(f => f.nombre).join(', '))})` : ''}:
+      esta clasificación solo cuenta los resultados que ya hay, sin marcas de inscripción. La estimación completa está en «En directo».</div>`;
+  }
+  if (i >= 0) {
+    const me = R[i], pos = i + 1, six = R[5], seven = R[6];
+    const linea = pos <= 6
+      ? `En puesto de ascenso a 1ª División${seven ? ` · <b>${ptsTxt(me.pts - seven.pts)}</b> puntos por encima del 7º (${esc(seven.club)})` : ''}`
+      : `A <b>${ptsTxt(six.pts - me.pts)}</b> puntos del 6º (${esc(six.club)}), último puesto de ascenso`;
+    h += `<div class="card"><div class="hero"><div class="big">${pos}º</div><div>
+      <div style="font-size:18px;font-weight:700">Castalia · ${ptsTxt(me.pts)} puntos</div>
+      <div class="muted">${linea}</div>
+      ${medTxt(me.med) ? `<div class="muted small">Podios: ${medTxt(me.med)}</div>` : ''}</div></div></div>`;
+  }
+  const list = showAllO ? R : R.filter((r, k) => k < 15 || r.club === D.club);
+  h += `<div class="card"><h2>Clasificación final con los resultados oficiales</h2>
+    <p class="muted small">Suben a 1ª División los 6 primeros. Calculada solo con los resultados oficiales de las ${D.federaciones.length} fases
+    autonómicas (2 nadadores por club y prueba, 1 relevo), con la puntuación de la normativa; a igualdad de puntos manda el número de
+    primeros puestos, luego de segundos, etc. La clasificación oficial definitiva la publica la RFEN cuando las federaciones suban sus
+    resultados (plazo: 23 de diciembre); puede variar algún punto si hay reclamaciones o correcciones.</p>
+    <table><thead><tr><th>#</th><th>Club</th><th class="r">Puntos</th></tr></thead><tbody>${list.map(r => {
+      const k = R.indexOf(r) + 1;
+      return `<tr class="${r.club === D.club ? 'me' : ''} ${k === 6 ? 'cut' : ''}"><td>${k}</td><td>${esc(r.club)} <span class="fed">${FEDN[r.fed] || r.fed}</span>
+        ${medTxt(r.med) ? `<div class="muted small">${medTxt(r.med)}</div>` : ''}</td><td class="r t">${ptsTxt(r.pts)}</td></tr>`;
+    }).join('')}</tbody></table>
+    <p><button class="btn" id="allo">${showAllO ? 'Ver solo los 15 primeros' : `Ver los ${R.length} clubes`}</button></p></div>`;
+
+  // Castalia
+  const mine = D.orden.flatMap(ev => tablaPrueba(O.Y, ev).filter(f => f.club === D.club).map(f => ({ ...f, ev })));
+  const tot = mine.reduce((a, f) => a + f.pts, 0);
+  h += `<div class="card"><h2>Castalia: resultados oficiales</h2><table class="tight"><thead><tr><th>Prueba</th><th>Quién</th><th class="r">Tiempo</th>
+    <th class="r">Pos.</th><th class="r">Pts</th></tr></thead><tbody>${D.orden.map(ev => {
+      const L = mine.filter(f => f.ev === ev);
+      if (!L.length) return `<tr><td>${esc(D.eventos[ev])}</td><td class="muted" colspan="4">sin resultado</td></tr>`;
+      return L.map((f, j) => `<tr><td>${j ? '' : esc(D.eventos[ev])}</td><td>${D.relevos_ev.includes(ev) ? 'Relevo' : esc(niceName(f.nadador))}</td>
+        <td class="r t">${fmt(f.t)}</td><td class="r">${f.puesto}º${f.empate ? '=' : ''}</td><td class="r">${ptsTxt(f.pts)}</td></tr>`).join('');
+    }).join('')}<tr class="me"><td colspan="4">Total</td><td class="r t">${ptsTxt(tot)}</td></tr></tbody></table>
+    <p class="muted small">El puesto es el de la clasificación nacional de cada prueba (todas las fases juntas).</p></div>`;
+
+  // por prueba
+  if (!D.orden.includes(evRes)) evRes = D.orden[0];
+  const T = tablaPrueba(O.Y, evRes), rel = D.relevos_ev.includes(evRes);
+  const TL = showAllEv ? T : T.filter((f, k) => k < 16 || f.club === D.club);
+  h += `<div class="card"><h2>Resultados por prueba</h2>
+    <p><select id="evsel" class="sel" aria-label="Prueba">${D.orden.map(ev => `<option value="${esc(ev)}"${ev === evRes ? ' selected' : ''}>${esc(D.eventos[ev])}</option>`).join('')}</select></p>
+    <table><thead><tr><th>#</th><th class="r">Tiempo</th><th>Club</th><th class="r">Pts</th></tr></thead><tbody>${TL.map(f =>
+      `<tr class="${f.club === D.club ? 'me' : ''}"><td>${f.puesto}${f.empate ? '=' : ''}</td><td class="r t">${fmt(f.t)}</td>
+      <td>${f.club === D.club ? `Castalia${f.nadador ? ` · ${esc(niceName(f.nadador))}` : ''}` : esc(f.club)} <span class="fed">${FEDN[f.fed] || f.fed}</span></td>
+      <td class="r t">${ptsTxt(f.pts)}</td></tr>`).join('')}</tbody></table>
+    ${T.length > 16 ? `<p><button class="btn" id="allev">${showAllEv ? 'Ver solo los 16 primeros' : `Ver los ${T.length}`}</button></p>` : ''}
+    <p class="muted small">Solo cuentan los ${rel ? 'relevos (1 por club)' : '2 mejores de cada club'}, que son los que puntúan. «=»: empate (se reparten los puntos).</p></div>`;
+
+  // documentos oficiales
+  h += `<div class="card"><h2>Resultados oficiales de cada fase</h2><p class="muted small">Las actas publicadas por cada federación, de donde salen estos datos.</p>
+    <div class="feds">${D.federaciones.map(f => `<div class="fedbox"><b>${esc(f.nombre)}</b><span class="muted small">${esc(f.fechas)} · ${esc(f.lugar)}</span><br>
+      ${(f.oficial || []).map(o => `<a class="small" href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.txt)}</a>`).join('<br>')
+        || `<span class="muted small">${esc(f.oficial_nota || 'sin enlace')}</span>`}</div>`).join('')}</div></div>`;
+
+  el.innerHTML = h;
+  $('#allo', el).onclick = () => { showAllO = !showAllO; renderResultados(); };
+  const ae = $('#allev', el);
+  if (ae) ae.onclick = () => { showAllEv = !showAllEv; renderResultados(); };
+  $('#evsel', el).onchange = e => { evRes = e.target.value; localStorage.setItem('copa_ev_res', evRes); showAllEv = false; renderResultados(); };
 }
 
 /* ------------------------------------------------------------------ pestañas */

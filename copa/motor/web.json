@@ -1,5 +1,5 @@
 {
-    "_info": "Configuración de la web. series/horario/inscritos: PDFs de la FNCV de la fase de Castellón. live_detect: palabras para reconocer en live.swimrankings.net la fase de cada federación (la Copa 2ª División de diciembre de 2026).",
+    "_info": "Configuración de la web. series/horario/inscritos: PDFs de la FNCV de la fase de Castellón. live_detect: palabras para reconocer en live.swimrankings.net la fase de cada federación (la Copa 2ª División de diciembre de 2026). calendario.*.oficial: enlaces a los resultados oficiales de cada fase (pestaña «Resultados» de la web).",
     "series_url": "https://www.fncv.es/archivos//natacion/competiciones/series/cas/1957_seriescopa2D.pdf",
     "horario_url": "https://www.fncv.es/archivos//natacion/competiciones/timing/cas/1957_1957_horariocopa2.pdf",
     "inscritos_url": "https://www.fncv.es/archivos//natacion/competiciones/inscripciones/cas/1957_inscripcopa5.pdf",
@@ -15,52 +15,112 @@
         "CAT": {
             "fechas": "28-29/11",
             "lugar": "Sant Feliu",
-            "nota": ""
+            "nota": "",
+            "oficial": [
+                {
+                    "url": "https://competicions.natacio.cat/2027/FTCOPARFEN2DHIDE/index.html",
+                    "txt": "Resultados (natacio.cat)"
+                }
+            ]
         },
         "MUR": {
             "fechas": "28-29/11",
             "lugar": "Cartagena",
-            "nota": "Murcia y Castilla-La Mancha"
+            "nota": "Murcia y Castilla-La Mancha",
+            "oficial": [
+                {
+                    "url": "https://live.swimrankings.net/11935/",
+                    "txt": "Resultados (live.swimrankings.net)"
+                }
+            ]
         },
         "CYL": {
             "fechas": "12-13/12",
             "lugar": "Valladolid",
-            "nota": ""
+            "nota": "",
+            "oficial": [
+                {
+                    "url": "https://fenacyl.com/resultados/ONLINE/26_27/XXXIICCN2DVRFENVA/",
+                    "txt": "Resultados (fenacyl.com)"
+                }
+            ]
         },
         "GAL": {
             "fechas": "18-20/12",
             "lugar": "Santiago",
-            "nota": "A la vez que nosotros"
+            "nota": "A la vez que nosotros",
+            "oficial": [
+                {
+                    "url": "https://www.fegan.org/fegan/mm/tprd/2627/20261218_copa_esp_div2/index.html",
+                    "txt": "Resultados (fegan.org)"
+                }
+            ]
         },
         "MAD": {
             "fechas": "18-20/12",
             "lugar": "Leganés",
-            "nota": "A la vez que nosotros"
+            "nota": "A la vez que nosotros",
+            "oficial": [
+                {
+                    "url": "https://www.resultadosnatacionfmn.es/TEMPORADA_26-27/06-COPA_DE_CLUBES_2_DIVISION_2026/index.html",
+                    "txt": "Resultados (FMN)"
+                }
+            ]
         },
         "CV": {
             "fechas": "19-20/12",
             "lugar": "Castellón",
-            "nota": "Nuestra fase"
+            "nota": "Nuestra fase",
+            "oficial": [
+                {
+                    "url": "https://natacion.app/eventos/12106/",
+                    "txt": "Resultados (natacion.app)"
+                }
+            ]
         },
         "AND": {
             "fechas": "31/10-1/11",
             "lugar": "Dos Hermanas",
-            "nota": "Copa Andalucía de Clubes, 1ª y 2ª División andaluzas"
+            "nota": "Copa Andalucía de Clubes, 1ª y 2ª División andaluzas",
+            "oficial": [
+                {
+                    "url": "https://fanatacion.es/resultados/andalucia/26_27/COPA_1DIV/",
+                    "txt": "1ª andaluza (fanatacion.es)"
+                },
+                {
+                    "url": "https://fanatacion.es/resultados/andalucia/26_27/COPA_2DIV/",
+                    "txt": "2ª andaluza (fanatacion.es)"
+                }
+            ]
         },
         "ARA": {
             "fechas": "18-20/12",
             "lugar": "Zaragoza",
-            "nota": "Copa Aragón de Clubes, a la vez que nosotros"
+            "nota": "Copa Aragón de Clubes, a la vez que nosotros",
+            "oficial": [
+                {
+                    "url": "http://fanaragon.com/Splash/C_%20COPAARAGON2627/",
+                    "txt": "Resultados (fanaragon.com)"
+                }
+            ]
         },
         "CAN": {
             "fechas": "21-22/11",
             "lugar": "Las Palmas de G.C. y S.C. de Tenerife",
-            "nota": "Fase Previa de la Copa Canaria, en dos sedes"
+            "nota": "Fase Previa de la Copa Canaria, en dos sedes",
+            "oficial": [],
+            "oficial_nota": "Resultados publicados en swimrankings.net, pasados a mano a la web"
         },
         "PVN": {
             "fechas": "28-29/11",
             "lugar": "Tolosa",
-            "nota": "Copa de Euskal Herria (Izarraitz no participó)"
+            "nota": "Copa de Euskal Herria (Izarraitz no participó)",
+            "oficial": [
+                {
+                    "url": "https://www.swimrankings.net/index.php?page=meetDetail&meetId=662197",
+                    "txt": "Resultados (swimrankings.net)"
+                }
+            ]
         }
     }
 }
