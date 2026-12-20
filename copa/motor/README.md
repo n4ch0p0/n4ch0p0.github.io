@@ -2,6 +2,15 @@
 
 La web (`copa/index.html`, `app.js`, `style.css`) solo lee `copa/datos.json`. Este directorio lo genera.
 
+**La Copa ha terminado: los resultados están congelados en `final_pool.json`.** Con ese archivo en git,
+`build_web.py live` (el robot) ya no descarga nada: rehace `datos.json` con esos resultados, que no cambian aunque una
+web de resultados deje de responder. El 20/12 a las 21:15 (hora española) el robot dejó de recibir las webs de Madrid, la
+C. Valenciana y Aragón y esos clubes volvieron a sus marcas de inscripción, con puntos que no eran los reales; por eso se
+congelaron. `final_pool.json` se hizo con `build_web.py congelar` (descarga por última vez todas las fases en directo y
+guarda el pool ya sin nombres de otros clubes, el programa de series y el horario). Un cambio en `castalia.json`
+(alineación, mejores marcas) se sigue aplicando. Para volver al modo en directo (otra competición), borra `final_pool.json`.
+En `datos.json` sale `"final": true` y `cv_live` vacío: la web dice «Copa terminada» y deja de leer natacion.app.
+
 - `build_web.py live`: lo que hace GitHub Actions (`.github/workflows/copa-directo.yml`) cada 10 minutos del 18 al 21/12.
   Parte de `base_pool.json` (clasificación nacional sin nombres de nadadores de otros clubes), busca en live.swimrankings.net
   las fases de la Copa que se están nadando (Castellón, Santiago, Leganés, Valladolid; patrones en `web.json`), descarga sus

@@ -3,8 +3,11 @@
 
   python3 copa/motor/build_web.py base   # en local, con todas las fuentes descargadas: rehace motor/base_pool.json y datos.json
   python3 copa/motor/build_web.py live   # descarga solo lo que está en directo (y lo detecta en live.swimrankings.net) y rehace datos.json
+  python3 copa/motor/build_web.py congelar   # Copa terminada: descarga por última vez y guarda todo en motor/final_pool.json
 
 `base` necesita antes `python3 copa/motor/copa/copa.py fetch`. `live` solo necesita lo que hay en git (lo usa GitHub Actions).
+Si existe motor/final_pool.json, `live` ya no descarga nada: rehace datos.json con los resultados congelados (así una web que
+deje de responder al robot no puede volver a poner marcas de inscripción en lugar de resultados).
 En datos.json los nadadores de otros clubes van sin nombre (solo club y tiempo); los de Castalia, con nombre.
 """
 import collections, datetime, hashlib, html, json, os, re, sys, types, unicodedata
@@ -17,6 +20,7 @@ from splash import tsec, norm  # noqa: E402
 WEB = json.load(open(os.path.join(HERE, 'web.json'), encoding='utf-8'))
 CAST = json.load(open(os.path.join(HERE, 'castalia.json'), encoding='utf-8'))
 BASE = os.path.join(HERE, 'base_pool.json')
+FINAL = os.path.join(HERE, 'final_pool.json')
 _rf = os.path.join(HERE, 'records.json')
 REC = json.load(open(_rf, encoding='utf-8')) if os.path.exists(_rf) else {'individual': {}, 'relevos': {}}
 ANYO = 2026  # año de la Copa: categoría de récords del club = ANYO - año de nacimiento (13-17 años; 18 o más, absoluto)
@@ -330,17 +334,52 @@ def mejor(best, insc25):
     return best
 
 
+def congelar(pool, clubs, status, found, progs, hor):
+    """Guarda en final_pool.json lo leído por última vez (los nadadores de otros clubes ya van sin nombre, como en
+    base_pool.json; del programa se quita el año de nacimiento de los que no son de Castalia, como en datos.json)."""
+    n = {f: st.get('n_result_events', 0) for f, st in status.items()}
+    print(f'pruebas con resultados por federación: {n}')
+    prog = [dict(p, ev=list(p['ev']), series=[dict(h, calles=[c if 'Cst-Cst' in c['club'] else {k: v for k, v in c.items() if k != 'yy'}
+                                                              for c in h['calles']]) for h in p['series']]) for p in progs]
+    json.dump(dict(generado=now().isoformat(timespec='seconds'), clubs=clubs, status=status, found=found,
+                   terminadas=sorted([f, list(ev), rel] for f, S in TERMINADAS.items() for ev, rel in S),
+                   programa=prog, horario=hor, rows=[dict(r, ev=list(r['ev'])) for r in pool]),
+              open(FINAL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'final_pool.json: {len(pool)} filas')
+
+
+def cargar_final():
+    F = json.load(open(FINAL, encoding='utf-8'))
+    TERMINADAS.clear()
+    for f, ev, rel in F['terminadas']:
+        TERMINADAS[f].add((tuple(ev), rel))
+    progs = [dict(p, ev=tuple(p['ev'])) for p in F['programa']]
+    hor = {int(k): v for k, v in F['horario'].items()}
+    pool = [dict(r, ev=tuple(r['ev'])) for r in F['rows']]
+    return F['generado'], pool, F['clubs'], F['status'], F['found'], progs, hor
+
+
 def main(mode):
     if mode == 'base':
         build_base()
-    base = json.load(open(BASE, encoding='utf-8'))
-    # programa y series (de la FNCV): se leen antes de puntuar por los inscritos de Castalia sin marca
-    ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
-    hor = parse_horario(hor_txt) if hor_txt else {}
-    progs = parse_series(ser_txt) if ser_txt else []
-    if mode == 'live':
-        pool, clubs, status, found = live_pool(base, esperados(progs))
+    if mode == 'live' and os.path.exists(FINAL):
+        mode = 'final'
+    generado = now().isoformat(timespec='seconds')
+    if mode == 'final':
+        generado, pool, clubs, status, found, progs, hor = cargar_final()
     else:
+        base = json.load(open(BASE, encoding='utf-8'))
+        # programa y series (de la FNCV): se leen antes de puntuar por los inscritos de Castalia sin marca
+        ser_txt, hor_txt = doc_txt('series_url'), doc_txt('horario_url')
+        hor = parse_horario(hor_txt) if hor_txt else {}
+        progs = parse_series(ser_txt) if ser_txt else []
+    if mode in ('live', 'congelar'):
+        pool, clubs, status, found = live_pool(base, esperados(progs))
+        if mode == 'congelar':
+            congelar(pool, clubs, status, found, progs, hor)
+            generado, pool, clubs, status, found, progs, hor = cargar_final()
+            mode = 'final'
+    elif mode != 'final':
         pool = [dict(r, ev=tuple(r['ev'])) for r in base['rows']]
         clubs, status, found = base['clubs'], base['status'], {}
     pool = apply_lineup(fill_nt(pool, progs))
@@ -436,7 +475,7 @@ def main(mode):
                          con_resultados=st.get('n_result_events', 0), base=st.get('base'), directo=st.get('live_url') or found.get(fed),
                          oficial=cal.get('oficial', []), oficial_nota=cal.get('oficial_nota', '')))
     out = dict(
-        generado=now().isoformat(timespec='seconds'), modo=mode, club=FOCUS,
+        generado=generado, modo=mode, final=mode == 'final', club=FOCUS,
         ranking=[dict(club=c, fed=C.FED_OF[c], pts=round(pts[c], 1), reales=round(real[c], 1),
                       datos={k: v for k, v in kinds[c].items()}) for c in ranking],
         federaciones=feds, castalia=castalia, campo=campo,
@@ -444,7 +483,7 @@ def main(mode):
         programa=programa, nadadores=sorted(nad.values(), key=lambda s: s['nombre']), relevos=relevos,
         categorias=CAST['categorias'], minimas_fuente=CAST['minimas_fuente'], minimas_url=CAST['minimas_url'],
         fuentes=dict(series=WEB['series_url'], horario=WEB['horario_url'], inscritos=WEB['inscritos_url']),
-        cv_live=cv_live_cfg(progs))
+        cv_live=None if mode == 'final' else cv_live_cfg(progs))
     json.dump(out, open(OUTF, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     pos = ranking.index(FOCUS) + 1
     print(f'datos.json ({mode}): Castalia {pos}º con {pts[FOCUS]:.1f} (reales {real[FOCUS]:.1f}); nadadores {len(nad)}, relevos {len(relevos)}; '

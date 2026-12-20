@@ -268,6 +268,12 @@ function estado() {
   const n = D.federaciones.reduce((a, f) => a + (f.con_resultados || 0), 0);
   const t = new Date(D.generado);
   const vivo = D.vivo_cv ? ` · C. Valenciana en directo desde natacion.app (${new Date(D.vivo_cv).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })})` : '';
+  if (D.final) {
+    $('#estado').innerHTML = `<b>Copa terminada:</b> resultados finales de las ${D.federaciones.length} fases (${n} pruebas con resultados),
+      guardados el ${t.toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' })} a las
+      ${t.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}. Ya no cambian.`;
+    return;
+  }
   $('#estado').innerHTML = `Datos de las ${t.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} del
     ${t.toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' })} (${hace(D.generado)}) · ${n} pruebas ya con resultados en España${vivo}
     · se actualiza sola cada minuto`;
