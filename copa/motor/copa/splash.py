@@ -164,8 +164,14 @@ REL_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<text>[^,]+?)\s+(?P<time>' + TI
 # relevo empatado: Splash no repite el puesto («1. C.N. Alcobendas 14 ... 3:24.03» y debajo «C.N. Leganes 14 ... 3:24.03»)
 REL_NOPLACE_RX = re.compile(r'^\s+(?P<text>[^\d\s,][^,]*?)\s+(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
 # fila de nadador sin puesto delante (pdftotext dejó el puesto en la línea anterior, o empate sin puesto)
-NOPLACE_RX = re.compile(r'^\s+[^\d\s,][^\d,]*,[^\d]*?\s+\d{2}\s+[^\d\s].*?\s' + TIME_RX)
+NOPLACE_RX = re.compile(r'^\s+[^\d\s,][^\d,]*,[^\d]*?\s*\d{2}\s+[^\d\s].*?\s' + TIME_RX)   # «…, Gonzalo05  C.N. Leganes»: año pegado al nombre
 IND2_RX = re.compile(r'^\s*(?P<place>\d+)\.?\s+(?P<name>[^\d,]+?)\s+(?P<yy>\d{2})\s+(?P<club>\S.*?)\s+(?P<time>' + TIME_RX + r')(?:\s*(?P<course>[SL])\b)?(?P<rest>.*)$')
+
+
+WRAPNAME_RX = re.compile(r'^\s*(?:(?P<place>\d+)\.\s+)?(?P<name>[^\d\s,][^\d,]*,[^\d]*?)\s*$')
+WRAPNAME2_RX = re.compile(r'^\s*(?:(?P<place>\d+)\.\s+)?(?P<sur>[^\d\s,][^\d,]*),\s*(?P<yy>\d{2})\s*$')
+WRAPREST2_RX = re.compile(r'^\s+(?P<first>[^\d\s][^\d]*?)\s{2,}(?P<rest>[^\d\s].*?\s(?:' + TIME_RX + r')(?:\s.*)?)$')
+WRAPREST_RX = re.compile(r'^\s+\d{2}\s+[^\d\s].*?\s(?:' + TIME_RX + r')(?:\s|$)')
 
 
 def commaname(n):
@@ -226,6 +232,28 @@ def parse_lines(text, source, kind):
                                     club_raw=txt.strip(), time=None if m.group('time') == 'NT' else pond(m, tsec(m.group('time'))),
                                     course=m.group('course') or 'S'))
         else:
+            # nombre largo: Splash lo deja solo en una línea y el año, el club y la marca van en la siguiente
+            # («3. LOPEZ RAMIREZ, Angel Francisco» / «09   C.D. El Valle   1:50.98   62,00»)
+            mw = WRAPNAME_RX.match(line)
+            if mw and i + 1 < len(lines) and WRAPREST_RX.match(lines[i + 1]):
+                place = mw.group('place')
+                if not place and kind == 'result' and out and not out[-1]['relay'] \
+                        and (out[-1]['g'], out[-1]['dist'], out[-1]['stroke']) == (g, dist, stroke):
+                    place = str(out[-1]['place'])   # empate: Splash no repite el puesto
+                if place:
+                    i += 1
+                    line = f"{place}. {mw.group('name').strip()} " + lines[i].strip()
+            # otra variante (FEGAN): «1. AMOR DA SILVA E PINHO SARREIRA,21» / «T.   GALAICO   4:32.87   35,00»
+            mw2 = WRAPNAME2_RX.match(line)
+            m2b = WRAPREST2_RX.match(lines[i + 1]) if (mw2 and i + 1 < len(lines)) else None
+            if m2b:
+                place = mw2.group('place')
+                if not place and kind == 'result' and out and not out[-1]['relay'] \
+                        and (out[-1]['g'], out[-1]['dist'], out[-1]['stroke']) == (g, dist, stroke):
+                    place = str(out[-1]['place'])
+                if place:
+                    i += 1
+                    line = f"{place}. {mw2.group('sur').strip()}, {m2b.group('first').strip()} {mw2.group('yy')} {m2b.group('rest').strip()}"
             mp = re.match(r'^\s*(\d+)\.\s*$', line)
             if mp and i + 1 < len(lines) and NOPLACE_RX.match(lines[i + 1]):
                 i += 1

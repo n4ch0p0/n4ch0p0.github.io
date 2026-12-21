@@ -103,3 +103,10 @@ table.tight th, table.tight td { padding: 6px 4px; }
   color: var(--ink); }
 @media (max-width: 420px) { .tabs button { padding: 10px 2px 12px; font-size: 14px; } }
 .fedbox a { color: var(--brand2); }
+
+/* aviso de disculpa (21/12): la web ponía a Castalia 5º por un error al leer las actas */
+.disculpa { background: var(--warnbg); border: 1px solid var(--warn); border-left-width: 5px; border-radius: var(--r);
+  padding: 12px 14px; margin: 12px 0 4px; font-size: 14px; }
+.disculpa p { margin: 0 0 8px; }
+.disculpa p:last-child { margin-bottom: 0; }
+.disculpa-t { font-weight: 800; font-size: 16px; color: var(--warn); }
