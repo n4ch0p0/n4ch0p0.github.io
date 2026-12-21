@@ -15,8 +15,9 @@ En `datos.json` sale `"final": true` y `cv_live` vacío: la web dice «Copa term
 nadadores cuyo nombre no cabe en una línea: Splash pone el nombre solo y en la línea siguiente el año, el club y la marca
 («3. LOPEZ RAMIREZ, Angel Francisco» / «09  C.D. El Valle  1:50.98»), o en las actas de la FEGAN los apellidos con el año y
 debajo la inicial («1. AMOR DA SILVA E PINHO SARREIRA,21» / «T.  GALAICO  4:32.87»). Tampoco leía los empates sin puesto
-con el año pegado al nombre («DEL VILLAR VENTURA, Gonzalo05»). Faltaban 17 marcas (El Valle 7, Galaico 4, Leganés 2,
-Castilla y León 2, más 2 que ya estaban por otra vía) y la clasificación cambió: Galaico pasa a 6º y Castalia a 7º.
+con el año pegado al nombre («DEL VILLAR VENTURA, Gonzalo05»). Faltaban 27 marcas (El Valle 7, Galaico 4, Ponteareas 4,
+Alcobendas 4, Safa 3, Leganés 2, Ciudad de Ávila, Parquesol y Stadium Casablanca 1) y la clasificación cambió: Galaico
+pasa a 6º y Castalia a 7º.
 Comprobado marca a marca contra una simulación externa con las mismas actas (2.495 marcas de los 72 clubes de la
 composición oficial de 2ª masculina): solo le faltan a la nuestra 9 marcas sin puntos (del puesto 69º en adelante) y,
 quitando de la suya tres clubes que no son de 2ª masculina (C.N. Vilafranca y Zarautz, que solo están en 2ª femenina, y

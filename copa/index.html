@@ -6,55 +6,9 @@
 <meta name="theme-color" content="#0b2a4a">
 <meta name="robots" content="noindex">
 <title>Copa de España 2ª · Castalia</title>
-<link rel="stylesheet" href="style.css?v=20261220b">
-<style>
-/* portada: va aquí dentro (no en style.css) para que nunca se vea sin estilo aunque el navegador tenga un style.css viejo */
-body.con-portada { overflow: hidden; }
-.portada { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
-  padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom));
-  background: radial-gradient(120% 80% at 50% 0%, #1565c0 0%, transparent 60%), linear-gradient(160deg, #0b2a4a, #0f4c81 60%, #00a3c4);
-  color: #fff; text-align: center; overflow-y: auto; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased; box-sizing: border-box; }
-.portada-in { max-width: 520px; animation: portada-in .6s ease-out both; }
-.portada-logo { width: 72px; height: 72px; font-size: 36px; margin: 0 auto 18px; box-shadow: 0 6px 24px rgba(0,0,0,.25);
-  border-radius: 50%; background: #fff; color: #0b2a4a; font-weight: 800; display: grid; place-items: center; }
-.portada-k { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
-.portada h2 { text-wrap: balance; margin: 0 0 14px; font-size: clamp(32px, 9vw, 52px); line-height: 1.08; font-weight: 800; letter-spacing: -.01em; }
-.portada-s { margin: 0 0 28px; font-size: 16px; line-height: 1.5; opacity: .92; text-wrap: balance; }
-.portada-btn { border: 0; border-radius: 999px; background: #fff; color: #0b2a4a; font: inherit; font-size: 17px; font-weight: 700;
-  padding: 14px 30px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: transform .15s ease; }
-.portada-btn:hover { transform: translateY(-1px); }
-.portada-btn:active { transform: translateY(1px); }
-.portada-btn:focus-visible { outline: 3px solid #ffd54f; outline-offset: 3px; }
-@keyframes portada-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .portada-in { animation: none; } .portada-btn { transition: none; } }
-</style>
+<link rel="stylesheet" href="style.css?v=20261221">
 </head>
 <body>
-<div id="portada" class="portada" role="dialog" aria-modal="true" aria-labelledby="portada-t">
-  <div class="portada-in">
-    <div class="logo portada-logo" aria-hidden="true">C</div>
-    <p class="portada-k">Copa de España 2ª División · 2026-27</p>
-    <h2 id="portada-t">¡El Castalia está en Primera!</h2>
-    <p class="portada-s">5º de España con 1902,5 puntos: suben los 6 primeros.<br>3 oros, 2 platas y 2 bronces.</p>
-    <button id="portada-btn" class="portada-btn" type="button">Accede a la página</button>
-  </div>
-</div>
-<script>
-(function () {
-  var p = document.getElementById('portada');
-  var visto = false;
-  try { visto = sessionStorage.getItem('copa_portada') === '1'; } catch (e) {}
-  if (visto) { p.remove(); return; }
-  document.body.classList.add('con-portada');
-  var btn = document.getElementById('portada-btn');
-  btn.onclick = function () {
-    try { sessionStorage.setItem('copa_portada', '1'); } catch (e) {}
-    p.remove();
-    document.body.classList.remove('con-portada');
-  };
-})();
-</script>
 <header class="top">
   <div class="wrap">
     <div class="brand">
@@ -74,6 +28,15 @@ body.con-portada { overflow: hidden; }
 </header>
 
 <main class="wrap">
+  <div class="disculpa" role="note">
+    <p class="disculpa-t">Lo sentimos: Castalia no es 5º, es 7º</p>
+    <p>Hasta el 21/12 esta web ponía a Castalia 5º y en puesto de ascenso. Era un error: el programa que lee las actas se
+    saltaba a los nadadores con el nombre muy largo, que el acta parte en dos líneas, y algunos empates. Faltaban 27 marcas
+    de otros clubes, entre ellas las de Ángel Francisco López Ramírez (El Valle) y Tomás Amor da Silva (Galaico).</p>
+    <p>Con todas las marcas, <b>Castalia es 7º con 1878,5 puntos, a 31,5 del 6º (CN Galaico, 1910)</b>, último puesto de
+    ascenso. Ninguna marca de Castalia cambia: solo los puestos, porque ahora salen delante los nadadores que faltaban.
+    La clasificación oficial la publicará la RFEN hacia el 28-30/12.</p>
+  </div>
   <p id="estado" class="estado">Cargando datos…</p>
   <section id="nadadores" class="panel"></section>
   <section id="directo" class="panel" hidden></section>
@@ -88,6 +51,6 @@ body.con-portada { overflow: hidden; }
   Puntuación 2ª: 67-64-62 y desde el 4º, 65 menos el puesto (relevos 134-128-124 y 130 menos 2 × el puesto).</p>
   <p id="fuentes"></p>
 </footer>
-<script src="app.js?v=20261220b"></script>
+<script src="app.js?v=20261221"></script>
 </body>
 </html>
